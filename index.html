@@ -216,7 +216,7 @@
             <i class="fa-solid fa-bars"></i>
           </button>
           <div class="relative flex-1">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <i onclick="handleGlobalSearch()" title="Cari" class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand cursor-pointer text-xs"></i>
             <input id="global-search-input" type="text" placeholder="Cari lagu, channel, atau tempel URL YouTube..."
               onkeydown="if(event.key==='Enter') handleGlobalSearch()"
               class="w-full pl-9 pr-4 py-2 rounded-full text-sm bg-slate-100 dark:bg-white/10 border border-transparent focus:border-brand focus:bg-white dark:focus:bg-navy-900 outline-none transition" />
@@ -2455,20 +2455,68 @@
         ytApiKey = inputEl.value.trim();
         localStorage.setItem('gandex_yt_api_key', ytApiKey);
       }
-      if (!ytApiKey) {
-        if (force) showToast('Masukkan YouTube Data API v3 Key di Pengaturan Admin.');
-        return;
-      }
       if (!force && !shouldAutoSyncDaily()) return;
-      setApiStatus('info', '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyinkronkan data channel & lagu...');
+      setApiStatus('info', '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyinkronkan lagu terbaru & trending...');
       try {
+        let added = 0;
+        if (ytApiKey) {
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&regionCode=ID&order=date&maxResults=25&q=${encodeURIComponent('lagu indonesia terbaru')}&key=${encodeURIComponent(ytApiKey)}`;
+          const resp = await fetch(url);
+          const data = await resp.json();
+          (data.items || []).forEach(item => {
+            const ytId = item.id?.videoId;
+            if (!ytId || tracks.some(x => x.ytId === ytId)) return;
+            const title = item.snippet?.title || 'Tanpa Judul';
+            const tr = {
+              ytId,
+              title,
+              artist: item.snippet?.channelTitle || 'YouTube Indonesia',
+              channelId: item.snippet?.channelId || '',
+              genre: autoCategorizeGenre(title, 'Terbaru'),
+              duration: '04:05',
+              durationSec: 245,
+              cover: item.snippet?.thumbnails?.high?.url || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+            };
+            if (!isShortTrack(tr)) {
+              tracks.unshift(tr);
+              added++;
+            }
+          });
+        } else {
+          // Sinkronisasi otomatis lewat backend Vercel Python (/api/ytmusic?action=trending)
+          const resp = await fetch('/api/ytmusic?action=trending&limit=24');
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.ok && Array.isArray(data.tracks)) {
+              data.tracks.forEach(item => {
+                if (!item.ytId || tracks.some(x => x.ytId === item.ytId)) return;
+                const tr = {
+                  ytId: item.ytId,
+                  title: item.title || 'Tanpa Judul',
+                  artist: item.artist || 'YouTube Music',
+                  channelId: item.channelId || '',
+                  genre: autoCategorizeGenre(item.title || '', 'Trending'),
+                  duration: item.duration || '04:00',
+                  durationSec: item.durationSec || 240,
+                  cover: item.cover || `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`
+                };
+                if (!isShortTrack(tr)) {
+                  tracks.unshift(tr);
+                  added++;
+                }
+              });
+            }
+          }
+        }
+        tracks = filterLongTracksOnly(tracks);
+        localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
         localStorage.setItem('gandex_last_sync', String(Date.now()));
         updateSyncCacheBadge();
         renderAllShelves();
         renderMixes();
         renderQuickPicks();
-        setApiStatus('success', '<i class="fa-solid fa-circle-check mr-1"></i> Sinkronisasi harian berhasil disimpan ke cache.');
-        if (force) showToast('Sinkronisasi selesai!');
+        setApiStatus('success', `<i class="fa-solid fa-circle-check mr-1"></i> Sinkronisasi selesai (${added} lagu baru ditambahkan).`);
+        if (force) showToast(`Berhasil update ${added} lagu terbaru!`);
       } catch (err) {
         setApiStatus('error', `Gagal sinkronisasi: ${err.message}`);
       }
@@ -2504,12 +2552,10 @@
       if (savedIcon) applyAppIcon(savedIcon);
       if (tracks.length > 0) safeLoadTrack(0);
 
-      if (ytApiKey) {
-        if (shouldAutoSyncDaily()) {
-          syncYouTubeChannels(false);
-        } else {
-          setApiStatus('success', '<i class="fa-solid fa-leaf mr-1"></i> Menggunakan cache harian (hemat kuota API).');
-        }
+      if (shouldAutoSyncDaily()) {
+        syncYouTubeChannels(false);
+      } else {
+        setApiStatus('success', '<i class="fa-solid fa-leaf mr-1"></i> Menggunakan cache harian (hemat kuota API).');
       }
     })();
   </script>
