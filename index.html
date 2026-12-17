@@ -512,69 +512,195 @@
   </div>
 
   <!-- Fullscreen Video / Now Playing Modal -->
-  <div id="player-modal" class="fixed inset-0 z-40 hidden bg-navy-950/95 backdrop-blur-xl flex flex-col">
-    <div class="flex items-center justify-between px-4 sm:px-6 h-16 border-b border-white/10 text-white">
+  <div id="player-modal" class="fixed inset-0 z-40 hidden bg-navy-950/98 backdrop-blur-xl flex flex-col text-white">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between px-4 sm:px-6 h-14 border-b border-white/10 shrink-0">
       <div class="flex items-center gap-3 min-w-0">
-        <span class="font-bold text-sm truncate" id="modal-track-title">Memutar...</span>
+        <button onclick="togglePlayerModal(false)" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition">
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="min-w-0">
+          <span class="font-bold text-sm truncate block" id="modal-track-title">Memutar...</span>
+          <span class="text-[11px] text-sky-300 truncate block" id="modal-track-artist">Gandex Music</span>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <div class="flex bg-white/10 rounded-full p-0.5 text-xs font-bold">
           <button id="mode-btn-audio" onclick="setPlayerMode('audio')" class="px-3 py-1 rounded-full transition">Lagu</button>
           <button id="mode-btn-video" onclick="setPlayerMode('video')" class="px-3 py-1 rounded-full bg-brand text-white transition">Video</button>
         </div>
-        <button onclick="togglePlayerModal(false)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
-          <i class="fa-solid fa-chevron-down"></i>
-        </button>
       </div>
     </div>
-    <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto">
-      <div id="video-stage" class="w-full max-w-3xl aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl border border-white/10">
-        <div id="yt-iframe-host" class="w-full h-full"></div>
-      </div>
-      <div id="audio-stage" class="hidden flex-col items-center text-center">
-        <img id="audio-cover" src="" alt="Cover" class="w-56 h-56 sm:w-72 sm:h-72 rounded-3xl object-cover shadow-blue-glow border border-white/15 mb-6" />
-        <div class="flex items-end gap-1.5 h-8 mb-4">
-          <span class="eq-bar w-1.5 rounded-full bg-brand-light"></span>
-          <span class="eq-bar w-1.5 rounded-full bg-brand"></span>
-          <span class="eq-bar w-1.5 rounded-full bg-sky-300"></span>
-          <span class="eq-bar w-1.5 rounded-full bg-brand-light"></span>
+
+    <!-- Main Split Content (Stage Left + Tabs Right) -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <!-- Left: Video / Cover Stage -->
+      <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto bg-gradient-to-b from-navy-900/60 to-navy-950">
+        <div id="video-stage" class="w-full max-w-3xl aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl border border-white/10">
+          <div id="yt-iframe-host" class="w-full h-full"></div>
         </div>
-        <h2 id="audio-title" class="text-xl sm:text-2xl font-extrabold text-white max-w-lg"></h2>
-        <p id="audio-artist" class="text-sm text-sky-200 mt-1"></p>
+        <div id="audio-stage" class="hidden flex-col items-center text-center">
+          <img id="audio-cover" src="" alt="Cover" class="w-56 h-56 sm:w-80 sm:h-80 rounded-2xl object-cover shadow-blue-glow border border-white/15 mb-6" />
+          <div class="flex items-end gap-1.5 h-8 mb-4">
+            <span class="eq-bar w-1.5 rounded-full bg-brand-light"></span>
+            <span class="eq-bar w-1.5 rounded-full bg-brand"></span>
+            <span class="eq-bar w-1.5 rounded-full bg-sky-300"></span>
+            <span class="eq-bar w-1.5 rounded-full bg-brand-light"></span>
+          </div>
+          <h2 id="audio-title" class="text-xl sm:text-2xl font-extrabold text-white max-w-lg"></h2>
+          <p id="audio-artist" class="text-sm text-sky-200 mt-1"></p>
+        </div>
       </div>
+
+      <!-- Right: Up Next / Lyrics / Comments / Related / EQ & Mixer -->
+      <aside class="w-full lg:w-[400px] xl:w-[440px] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col h-[45vh] lg:h-full bg-navy-950/90 shrink-0">
+        <!-- Side Tabs -->
+        <div class="flex items-center border-b border-white/10 overflow-x-auto no-scrollbar px-2 shrink-0">
+          <button onclick="switchPlayerSideTab('next')" data-side-tab="next" class="side-tab-btn px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider border-b-2 border-brand text-white whitespace-nowrap transition">Berikutnya</button>
+          <button onclick="switchPlayerSideTab('lyrics')" data-side-tab="lyrics" class="side-tab-btn px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition">Lirik</button>
+          <button onclick="switchPlayerSideTab('comments')" data-side-tab="comments" class="side-tab-btn px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition">Komentar</button>
+          <button onclick="switchPlayerSideTab('related')" data-side-tab="related" class="side-tab-btn px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition">Terkait</button>
+          <button onclick="switchPlayerSideTab('eq')" data-side-tab="eq" class="side-tab-btn px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition flex items-center gap-1"><i class="fa-solid fa-sliders"></i> EQ & Mixer</button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+          <!-- Tab: Berikutnya (Queue) -->
+          <div id="side-panel-next" class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase tracking-wider text-slate-400">Diputar dari</p>
+                <p class="text-xs font-bold truncate" id="queue-source-label">Mix Gandex Pilihan</p>
+              </div>
+              <button onclick="toggleLikeCurrent()" class="px-3 py-1.5 rounded-full bg-white text-slate-900 text-xs font-bold hover:bg-brand-light transition shrink-0">
+                <i class="fa-solid fa-bookmark mr-1"></i> Simpan
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="queue-filter-chips"></div>
+            <div id="player-queue-list" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Tab: Lirik -->
+          <div id="side-panel-lyrics" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-sm">Lirik Lagu</h4>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-sky-300">Auto-Scroll</span>
+            </div>
+            <div id="player-lyrics-content" class="text-sm leading-7 text-slate-200 whitespace-pre-line font-medium"></div>
+          </div>
+
+          <!-- Tab: Komentar -->
+          <div id="side-panel-comments" class="hidden space-y-3">
+            <div class="flex gap-2">
+              <input id="comment-input" type="text" placeholder="Tulis komentar untuk lagu ini..." onkeydown="if(event.key==='Enter') addTrackComment()" class="flex-1 px-3 py-2 rounded-xl bg-white/10 text-xs text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-brand" />
+              <button onclick="addTrackComment()" class="px-3.5 py-2 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-dark transition">Kirim</button>
+            </div>
+            <div id="player-comments-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Tab: Video Terkait -->
+          <div id="side-panel-related" class="hidden space-y-2">
+            <h4 class="font-bold text-sm mb-2">Video & Lagu Terkait</h4>
+            <div id="player-related-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Tab: Equalizer 12 Band & Sound Mixer -->
+          <div id="side-panel-eq" class="hidden space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-wave-square text-brand-light"></i> Equalizer 12-Band</h4>
+                <button onclick="applyEqPreset('flat')" class="text-[11px] font-semibold text-sky-300 hover:underline">Reset Flat</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <button onclick="applyEqPreset('flat')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Flat</button>
+                <button onclick="applyEqPreset('bass')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Bass Boost</button>
+                <button onclick="applyEqPreset('koplo')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Koplo / DJ</button>
+                <button onclick="applyEqPreset('vocal')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Vocal</button>
+                <button onclick="applyEqPreset('rock')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Rock</button>
+                <button onclick="applyEqPreset('acoustic')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Acoustic</button>
+              </div>
+              <div id="eq-bands-container" class="grid grid-cols-12 gap-1 p-3 rounded-2xl bg-white/5 border border-white/10 items-end h-44"></div>
+            </div>
+
+            <!-- Sound Mixer -->
+            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <h4 class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-sliders text-brand-light"></i> Sound Mixer</h4>
+              <div id="mixer-controls" class="space-y-2.5"></div>
+              <p class="text-[10px] text-slate-400 leading-relaxed">
+                <i class="fa-solid fa-circle-info mr-1 text-sky-400"></i> Preset EQ & Mixer tersimpan otomatis di browser. (Audio stream YouTube IFrame dikunci kebijakan CORS browser; konfigurasi diterapkan sebagai profil audio & siap dihubungkan ke sumber audio lokal/CORS).
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
+
+    <!-- Bottom spacer inside modal so mini player bar sits cleanly -->
+    <div class="h-20 shrink-0"></div>
   </div>
 
-  <!-- Bottom Sticky Mini Player -->
-  <footer class="fixed bottom-0 inset-x-0 z-30 h-20 glass border-t border-slate-200/80 dark:border-white/10 px-4 sm:px-6 flex items-center justify-between gap-4">
-    <div onclick="togglePlayerModal(true)" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1 max-w-xs">
-      <img id="player-thumb" src="https://placehold.co/96x96/0284C7/FFFFFF?text=G" alt="Thumb" class="w-12 h-12 rounded-xl object-cover shrink-0 shadow" />
-      <div class="min-w-0">
-        <p id="player-title" class="text-sm font-bold truncate">Pilih lagu untuk mulai</p>
-        <p id="player-artist" class="text-xs text-slate-500 dark:text-slate-400 truncate">Gandex Music</p>
+  <!-- Bottom Sticky Mini Player (Full YouTube Music Controls) -->
+  <footer class="fixed bottom-0 inset-x-0 z-50 h-20 glass border-t border-slate-200/80 dark:border-white/10 flex flex-col justify-between">
+    <!-- Top Seek / Progress Bar -->
+    <div class="w-full h-1 bg-slate-200/80 dark:bg-white/10 cursor-pointer group relative" onclick="seekTrackBar(event)">
+      <div id="player-progress-fill" class="h-full bg-brand transition-all duration-300" style="width: 18%;"></div>
+    </div>
+
+    <div class="flex-1 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left: Controls + Time -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <button id="shuffle-btn" onclick="toggleShuffleMode()" title="Acak" class="w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition text-slate-500 dark:text-slate-300">
+          <i class="fa-solid fa-shuffle text-xs"></i>
+        </button>
+        <button onclick="prevTrack()" title="Sebelumnya" class="w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition">
+          <i class="fa-solid fa-backward-step text-sm"></i>
+        </button>
+        <button onclick="togglePlayPause()" title="Putar / Jeda" class="w-10 h-10 rounded-full bg-brand text-white shadow-blue-glow-sm hover:scale-105 active:scale-95 flex items-center justify-center transition">
+          <i id="play-pause-icon" class="fa-solid fa-play ml-0.5"></i>
+        </button>
+        <button onclick="nextTrack()" title="Berikutnya" class="w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition">
+          <i class="fa-solid fa-forward-step text-sm"></i>
+        </button>
+        <button id="repeat-btn" onclick="cycleRepeatMode()" title="Ulangi (Off)" class="w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition text-slate-500 dark:text-slate-300 relative">
+          <i class="fa-solid fa-repeat text-xs"></i>
+          <span id="repeat-one-badge" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-brand text-white text-[8px] font-bold flex items-center justify-center">1</span>
+        </button>
+        <span id="player-time-display" class="hidden md:inline text-[11px] font-mono text-slate-500 dark:text-slate-400 ml-1">00:00 / 04:00</span>
       </div>
-    </div>
 
-    <div class="flex items-center gap-2 sm:gap-4">
-      <button onclick="prevTrack()" class="w-9 h-9 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition">
-        <i class="fa-solid fa-backward-step"></i>
-      </button>
-      <button onclick="togglePlayPause()" class="w-11 h-11 rounded-full bg-brand text-white shadow-blue-glow-sm hover:scale-105 active:scale-95 flex items-center justify-center transition">
-        <i id="play-pause-icon" class="fa-solid fa-play ml-0.5"></i>
-      </button>
-      <button onclick="nextTrack()" class="w-9 h-9 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition">
-        <i class="fa-solid fa-forward-step"></i>
-      </button>
-    </div>
+      <!-- Center: Track Info -->
+      <div onclick="togglePlayerModal(true)" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1 justify-center max-w-md">
+        <img id="player-thumb" src="https://placehold.co/96x96/0284C7/FFFFFF?text=G" alt="Thumb" class="w-11 h-11 rounded-xl object-cover shrink-0 shadow" />
+        <div class="min-w-0">
+          <p id="player-title" class="text-xs sm:text-sm font-bold truncate">Pilih lagu untuk mulai</p>
+          <p id="player-artist" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Gandex Music</p>
+        </div>
+        <button onclick="event.stopPropagation(); toggleLikeCurrent()" title="Suka" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 items-center justify-center transition shrink-0">
+          <i id="like-btn-icon" class="fa-regular fa-heart text-xs"></i>
+        </button>
+        <button onclick="event.stopPropagation(); toggleDislikeCurrent()" title="Tidak Suka" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 items-center justify-center transition shrink-0">
+          <i id="dislike-btn-icon" class="fa-regular fa-thumbs-down text-xs text-slate-400"></i>
+        </button>
+      </div>
 
-    <div class="hidden sm:flex items-center gap-2 justify-end flex-1 max-w-xs">
-      <button onclick="toggleLikeCurrent()" class="w-9 h-9 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition">
-        <i id="like-btn-icon" class="fa-regular fa-heart"></i>
-      </button>
-      <button onclick="setPlayerMode('audio'); togglePlayerModal(true)" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-white/10 hover:bg-brand hover:text-white transition">Lagu</button>
-      <button onclick="setPlayerMode('video'); togglePlayerModal(true)" class="px-3 py-1.5 rounded-full text-xs font-bold bg-brand text-white hover:bg-brand-dark transition flex items-center gap-1">
-        <i class="fa-solid fa-video text-[10px]"></i> Video
-      </button>
+      <!-- Right: Volume + EQ + Mode + Expand -->
+      <div class="hidden sm:flex items-center gap-2 justify-end shrink-0">
+        <div class="hidden lg:flex items-center gap-1.5 mr-1">
+          <button onclick="toggleMute()" class="w-7 h-7 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center">
+            <i id="volume-icon" class="fa-solid fa-volume-high text-xs"></i>
+          </button>
+          <input id="volume-slider" type="range" min="0" max="100" value="85" oninput="setVolumeLevel(this.value)" class="w-20 accent-sky-500 cursor-pointer" />
+        </div>
+        <button onclick="togglePlayerModal(true); switchPlayerSideTab('eq')" title="Equalizer 12-Band & Mixer" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-white/10 hover:bg-brand hover:text-white transition flex items-center gap-1">
+          <i class="fa-solid fa-sliders text-[10px]"></i> EQ
+        </button>
+        <button onclick="setPlayerMode('video'); togglePlayerModal(true)" title="Tampilkan Video" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-brand text-white hover:bg-brand-dark transition flex items-center gap-1">
+          <i class="fa-solid fa-video text-[10px]"></i> Video
+        </button>
+        <button onclick="togglePlayerModal(true)" title="Perluas Pemutar" class="w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition">
+          <i class="fa-solid fa-chevron-up text-xs"></i>
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -684,23 +810,52 @@
     let currentIndex = 0;
     let isPlaying = false;
     let playerMode = 'video';
+    let repeatMode = 0; // 0: off, 1: all, 2: one
+    let isShuffleOn = false;
+    let dislikedIds = JSON.parse(localStorage.getItem('gandex_dislikes') || '[]');
+    let trackComments = JSON.parse(localStorage.getItem('gandex_comments') || '{}');
+    let eqGains = JSON.parse(localStorage.getItem('gandex_eq_12') || '[0,0,0,0,0,0,0,0,0,0,0,0]');
+    let mixerState = JSON.parse(localStorage.getItem('gandex_mixer') || '{"bass":50,"stereo":50,"reverb":20,"vocal":55,"preamp":70,"balance":50}');
+    let currentQueueFilter = 'Semua';
+    let progressTimer = null;
+    let elapsedSec = 0;
+    const EQ_BANDS = ['32', '64', '125', '250', '500', '1K', '2K', '4K', '6K', '8K', '12K', '16K'];
+    const EQ_PRESETS = {
+      flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      bass: [8, 7, 6, 4, 2, 0, 0, 1, 2, 3, 3, 2],
+      koplo: [9, 8, 6, 3, 0, 1, 3, 4, 6, 7, 6, 5],
+      vocal: [-2, -2, -1, 1, 4, 6, 6, 4, 2, 0, -1, -2],
+      rock: [5, 4, 2, -1, -2, 0, 2, 4, 5, 6, 5, 4],
+      acoustic: [3, 2, 1, 1, 2, 2, 3, 3, 2, 2, 1, 1]
+    };
 
     function getMinDurationSec() {
-      return Math.max(90, parseInt(localStorage.getItem('gandex_min_duration') || '150', 10) || 150);
+      const saved = parseInt(localStorage.getItem('gandex_min_duration') || '150', 10);
+      return Number.isFinite(saved) && saved >= 90 ? saved : 150;
     }
 
-    function parseDurationToSec(str) {
-      if (!str || typeof str !== 'string') return 0;
-      const parts = str.trim().split(':').map(n => parseInt(n, 10) || 0);
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
+    function parseDurationToSec(dur) {
+      if (typeof dur === 'number' && Number.isFinite(dur)) return dur;
+      if (!dur || typeof dur !== 'string') return 0;
+      const str = dur.trim();
+      if (/^\d+$/.test(str)) return parseInt(str, 10);
+      const iso = str.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+      if (iso) {
+        return (parseInt(iso[1] || '0', 10) * 3600) +
+               (parseInt(iso[2] || '0', 10) * 60) +
+               parseInt(iso[3] || '0', 10);
+      }
+      const parts = str.split(':').map(n => parseInt(n, 10));
+      if (parts.some(Number.isNaN)) return 0;
+      if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+      if (parts.length === 2) return (parts[0] * 60) + parts[1];
       return parts[0] || 0;
     }
 
     function isShortTrack(t) {
       if (!t) return true;
-      const text = `${t.title || ''} ${t.ytId || ''} ${t.artist || ''}`.toLowerCase();
-      if (/(#shorts|#reels|#tiktok|\/shorts\/|short video|#fyp)/.test(text)) return true;
+      const text = `${t.title || ''} ${t.description || ''} ${t.artist || ''}`;
+      if (/#shorts?\b|\/shorts\/|#reels?\b|#tiktok\b|#fyp\b|short video/i.test(text)) return true;
       const sec = t.durationSec || parseDurationToSec(t.duration);
       if (sec > 0 && sec < getMinDurationSec()) return true;
       return false;
@@ -712,11 +867,11 @@
     }
 
     function getChannel(channelId) {
-      return channels.find(c => c.id === channelId) || {
-        id: channelId || 'unknown',
-        name: 'Gandex Music',
-        handle: '@gandex',
-        genre: 'Pop & Santai',
+      return channels.find(c => c.id === channelId || c.handle === channelId || (c.handle && c.handle.replace('@', '') === channelId)) || {
+        id: channelId || '',
+        name: 'Channel Pilihan',
+        handle: '',
+        genre: 'Musik',
         subscribers: '-',
         avatar: 'https://placehold.co/160x160/0284C7/FFFFFF?text=G',
         banner: 'https://placehold.co/1200x360/0369A1/FFFFFF?text=Gandex+Music',
@@ -1363,10 +1518,19 @@
       document.getElementById('player-title').textContent = t.title;
       document.getElementById('player-artist').textContent = t.artist;
       document.getElementById('modal-track-title').textContent = t.title;
+      const modalArtist = document.getElementById('modal-track-artist');
+      if (modalArtist) modalArtist.textContent = `${t.artist} • ${t.genre || 'Musik'}`;
       document.getElementById('audio-cover').src = t.cover;
       document.getElementById('audio-title').textContent = t.title;
       document.getElementById('audio-artist').textContent = t.artist;
+      elapsedSec = 0;
+      updateTimeDisplay();
       updateLikeIcon();
+      updateDislikeIcon();
+      renderPlayerQueue();
+      renderPlayerLyrics(t);
+      renderPlayerComments(t);
+      renderPlayerRelated(t);
     }
 
     function playTrackByIndex(idx) {
@@ -1381,6 +1545,7 @@
       if (host) {
         host.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
       }
+      startProgressTimer();
       trackAnalyticsPlay(t.title);
     }
 
@@ -1403,6 +1568,7 @@
         playTrackByIndex(currentIndex);
       } else {
         isPlaying = false;
+        clearInterval(progressTimer);
         document.getElementById('play-pause-icon').className = 'fa-solid fa-play ml-0.5';
         const host = document.getElementById('yt-iframe-host');
         if (host) host.innerHTML = '';
@@ -1411,12 +1577,275 @@
 
     function nextTrack() {
       if (!tracks.length) return;
-      playTrackByIndex((currentIndex + 1) % tracks.length);
+      if (repeatMode === 2) {
+        playTrackByIndex(currentIndex);
+        return;
+      }
+      if (isShuffleOn && tracks.length > 1) {
+        let rand = Math.floor(Math.random() * tracks.length);
+        if (rand === currentIndex) rand = (rand + 1) % tracks.length;
+        playTrackByIndex(rand);
+        return;
+      }
+      if (currentIndex + 1 < tracks.length) {
+        playTrackByIndex(currentIndex + 1);
+      } else if (repeatMode === 1) {
+        playTrackByIndex(0);
+      } else {
+        isPlaying = false;
+        clearInterval(progressTimer);
+        document.getElementById('play-pause-icon').className = 'fa-solid fa-play ml-0.5';
+      }
     }
 
     function prevTrack() {
       if (!tracks.length) return;
       playTrackByIndex((currentIndex - 1 + tracks.length) % tracks.length);
+    }
+
+    function formatSec(s) {
+      s = Math.max(0, Math.floor(s || 0));
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function updateTimeDisplay() {
+      const t = tracks[currentIndex];
+      const total = t ? (t.durationSec || parseDurationToSec(t.duration) || 240) : 240;
+      const el = document.getElementById('player-time-display');
+      const fill = document.getElementById('player-progress-fill');
+      if (el) el.textContent = `${formatSec(elapsedSec)} / ${formatSec(total)}`;
+      if (fill) fill.style.width = `${Math.min(100, (elapsedSec / total) * 100)}%`;
+    }
+
+    function startProgressTimer() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (!isPlaying) return;
+        const t = tracks[currentIndex];
+        const total = t ? (t.durationSec || parseDurationToSec(t.duration) || 240) : 240;
+        elapsedSec += 1;
+        if (elapsedSec >= total) {
+          nextTrack();
+        } else {
+          updateTimeDisplay();
+        }
+      }, 1000);
+    }
+
+    function seekTrackBar(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const t = tracks[currentIndex];
+      const total = t ? (t.durationSec || parseDurationToSec(t.duration) || 240) : 240;
+      elapsedSec = Math.floor(pct * total);
+      updateTimeDisplay();
+    }
+
+    function toggleShuffleMode() {
+      isShuffleOn = !isShuffleOn;
+      const btn = document.getElementById('shuffle-btn');
+      if (btn) btn.className = `w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition ${isShuffleOn ? 'text-brand' : 'text-slate-500 dark:text-slate-300'}`;
+      showToast(isShuffleOn ? 'Mode Acak: Aktif' : 'Mode Acak: Nonaktif');
+    }
+
+    function cycleRepeatMode() {
+      repeatMode = (repeatMode + 1) % 3;
+      const btn = document.getElementById('repeat-btn');
+      const badge = document.getElementById('repeat-one-badge');
+      const labels = ['Off', 'Semua Lagu', 'Satu Lagu'];
+      if (btn) btn.className = `w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition relative ${repeatMode > 0 ? 'text-brand' : 'text-slate-500 dark:text-slate-300'}`;
+      if (badge) badge.classList.toggle('hidden', repeatMode !== 2);
+      showToast(`Ulangi: ${labels[repeatMode]}`);
+    }
+
+    function toggleDislikeCurrent() {
+      const t = tracks[currentIndex];
+      if (!t) return;
+      const idx = dislikedIds.indexOf(t.ytId);
+      if (idx >= 0) dislikedIds.splice(idx, 1);
+      else dislikedIds.push(t.ytId);
+      localStorage.setItem('gandex_dislikes', JSON.stringify(dislikedIds));
+      updateDislikeIcon();
+    }
+
+    function updateDislikeIcon() {
+      const t = tracks[currentIndex];
+      const icon = document.getElementById('dislike-btn-icon');
+      if (!icon || !t) return;
+      const disliked = dislikedIds.includes(t.ytId);
+      icon.className = disliked ? 'fa-solid fa-thumbs-down text-xs text-sky-400' : 'fa-regular fa-thumbs-down text-xs text-slate-400';
+    }
+
+    function setVolumeLevel(val) {
+      const icon = document.getElementById('volume-icon');
+      if (!icon) return;
+      const v = parseInt(val, 10) || 0;
+      icon.className = v === 0 ? 'fa-solid fa-volume-xmark text-xs text-rose-400' : v < 45 ? 'fa-solid fa-volume-low text-xs' : 'fa-solid fa-volume-high text-xs';
+    }
+
+    function toggleMute() {
+      const slider = document.getElementById('volume-slider');
+      if (!slider) return;
+      slider.value = slider.value === '0' ? '85' : '0';
+      setVolumeLevel(slider.value);
+    }
+
+    function switchPlayerSideTab(tab) {
+      ['next', 'lyrics', 'comments', 'related', 'eq'].forEach(t => {
+        document.getElementById(`side-panel-${t}`)?.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.side-tab-btn').forEach(btn => {
+        const active = btn.dataset.sideTab === tab;
+        btn.className = `side-tab-btn px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition flex items-center gap-1 ${active ? 'border-brand text-white' : 'border-transparent text-slate-400 hover:text-white'}`;
+      });
+      if (tab === 'eq') {
+        renderEqBands();
+        renderMixerControls();
+      }
+    }
+
+    function renderPlayerQueue() {
+      const filterEl = document.getElementById('queue-filter-chips');
+      const listEl = document.getElementById('player-queue-list');
+      const filters = ['Semua', 'Dangdut', 'Ska', 'Remix & DJ', 'Pop & Santai'];
+      if (filterEl) {
+        filterEl.innerHTML = filters.map(f => `
+          <button onclick="currentQueueFilter='${f}'; renderPlayerQueue()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition ${currentQueueFilter === f ? 'bg-white text-slate-900' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${f}</button>
+        `).join('');
+      }
+      if (!listEl) return;
+      let list = filterLongTracksOnly(tracks);
+      if (currentQueueFilter !== 'Semua') {
+        list = list.filter(t => (t.genre || '').toLowerCase().includes(currentQueueFilter.toLowerCase()));
+      }
+      listEl.innerHTML = list.slice(0, 25).map(t => {
+        const idx = tracks.findIndex(x => x.ytId === t.ytId);
+        const active = idx === currentIndex;
+        return `
+          <div onclick="playTrackByIndex(${idx})" class="flex items-center gap-3 p-2 rounded-xl cursor-pointer transition ${active ? 'bg-white/15 border border-brand/50' : 'hover:bg-white/10 border border-transparent'}">
+            <img src="${t.cover}" alt="${t.title}" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold truncate ${active ? 'text-brand-light' : 'text-white'}">${t.title}</p>
+              <p class="text-[11px] text-slate-400 truncate">${t.artist}</p>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">${t.duration || '--:--'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlayerLyrics(t) {
+      const el = document.getElementById('player-lyrics-content');
+      if (!el || !t) return;
+      el.textContent = `♪ ${t.title} — ${t.artist} ♪\n\nDi bawah langit biru yang tenang\nAlunan nada membawa kenangan\nMelangkah ringan mengikuti irama\nBersama musik yang takkan pernah pudar\n\n[Reff]\nPutar terus lagumu di Gandex Music\nHadirkan semangat di setiap detik\nDari senja hingga pagi menjelang\nHarmoni indah kan selalu terkenang\n\n(Lirik pratinjau • Kamu dapat menambahkan lirik lengkap melalui Panel Admin)`;
+    }
+
+    function renderPlayerComments(t) {
+      const el = document.getElementById('player-comments-list');
+      if (!el || !t) return;
+      const list = trackComments[t.ytId] || [
+        { author: 'Pendengar Setia', text: 'Lagunya enak banget buat santai sambil kerja!', time: '2 jam lalu' },
+        { author: 'Gandex Fan', text: 'Suara jernih, apalagi pakai preset EQ Koplo / DJ.', time: '1 hari lalu' }
+      ];
+      el.innerHTML = list.map(c => `
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-bold text-sky-300">${c.author}</span>
+            <span class="text-slate-400">${c.time}</span>
+          </div>
+          <p class="text-xs text-slate-200">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function addTrackComment() {
+      const t = tracks[currentIndex];
+      const inp = document.getElementById('comment-input');
+      const text = (inp?.value || '').trim();
+      if (!t || !text) return;
+      if (!trackComments[t.ytId]) trackComments[t.ytId] = [];
+      trackComments[t.ytId].unshift({ author: 'Anda', text, time: 'Baru saja' });
+      localStorage.setItem('gandex_comments', JSON.stringify(trackComments));
+      inp.value = '';
+      renderPlayerComments(t);
+    }
+
+    function renderPlayerRelated(t) {
+      const el = document.getElementById('player-related-list');
+      if (!el || !t) return;
+      const related = filterLongTracksOnly(tracks).filter(x => x.ytId !== t.ytId).slice(0, 12);
+      el.innerHTML = related.map(r => {
+        const idx = tracks.findIndex(x => x.ytId === r.ytId);
+        return `
+          <div onclick="playTrackByIndex(${idx})" class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 cursor-pointer transition">
+            <img src="${r.cover}" alt="${r.title}" class="w-16 h-10 rounded-lg object-cover shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold truncate">${r.title}</p>
+              <p class="text-[11px] text-slate-400 truncate">${r.artist} • ${r.duration || '--:--'}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEqBands() {
+      const el = document.getElementById('eq-bands-container');
+      if (!el) return;
+      el.innerHTML = EQ_BANDS.map((label, i) => `
+        <div class="flex flex-col items-center justify-end h-full gap-1.5">
+          <span class="text-[9px] text-sky-300 font-mono" id="eq-val-${i}">${eqGains[i] > 0 ? '+' : ''}${eqGains[i]}</span>
+          <input type="range" min="-12" max="12" value="${eqGains[i]}" oninput="updateEqBand(${i}, this.value)"
+            style="writing-mode: vertical-lr; direction: rtl; height: 96px; width: 16px;"
+            class="accent-sky-400 cursor-pointer" />
+          <span class="text-[9px] text-slate-400 font-semibold">${label}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateEqBand(i, val) {
+      eqGains[i] = parseInt(val, 10) || 0;
+      localStorage.setItem('gandex_eq_12', JSON.stringify(eqGains));
+      const lbl = document.getElementById(`eq-val-${i}`);
+      if (lbl) lbl.textContent = `${eqGains[i] > 0 ? '+' : ''}${eqGains[i]}`;
+    }
+
+    function applyEqPreset(name) {
+      if (!EQ_PRESETS[name]) return;
+      eqGains = [...EQ_PRESETS[name]];
+      localStorage.setItem('gandex_eq_12', JSON.stringify(eqGains));
+      renderEqBands();
+      showToast(`Preset EQ: ${name.toUpperCase()}`);
+    }
+
+    function renderMixerControls() {
+      const el = document.getElementById('mixer-controls');
+      if (!el) return;
+      const items = [
+        { key: 'bass', label: 'Bass Boost' },
+        { key: 'stereo', label: 'Stereo Widener' },
+        { key: 'reverb', label: 'Reverb / Hall' },
+        { key: 'vocal', label: 'Vocal Clarity' },
+        { key: 'preamp', label: 'Preamp Gain' },
+        { key: 'balance', label: 'Balance (L / R)' }
+      ];
+      el.innerHTML = items.map(it => `
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="font-semibold text-slate-200">${it.label}</span>
+            <span class="font-mono text-sky-300" id="mixer-val-${it.key}">${mixerState[it.key] ?? 50}%</span>
+          </div>
+          <input type="range" min="0" max="100" value="${mixerState[it.key] ?? 50}" oninput="updateMixer('${it.key}', this.value)" class="w-full accent-sky-400 cursor-pointer h-1.5" />
+        </div>
+      `).join('');
+    }
+
+    function updateMixer(key, val) {
+      mixerState[key] = parseInt(val, 10) || 0;
+      localStorage.setItem('gandex_mixer', JSON.stringify(mixerState));
+      const lbl = document.getElementById(`mixer-val-${key}`);
+      if (lbl) lbl.textContent = `${mixerState[key]}%`;
     }
 
     function setPlayerMode(mode) {
