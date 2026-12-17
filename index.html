@@ -151,6 +151,9 @@
             <button onclick="switchAdminTab('columns')" data-admin-nav="columns" title="Kelola Kolom" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
               <i class="fa-solid fa-table-columns w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Kelola Kolom</span>
             </button>
+            <button onclick="switchAdminTab('genres')" data-admin-nav="genres" title="Kelola Genre" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
+              <i class="fa-solid fa-tags w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Kelola Genre</span>
+            </button>
             <button onclick="switchAdminTab('settings')" data-admin-nav="settings" title="Pengaturan" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
               <i class="fa-solid fa-sliders w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Pengaturan</span>
             </button>
@@ -193,6 +196,7 @@
           <button onclick="switchAdminTab('channels'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/5"><i class="fa-solid fa-users w-5"></i> Kelola Channel</button>
           <button onclick="switchAdminTab('tracks'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/5"><i class="fa-solid fa-music w-5"></i> Kelola Lagu</button>
           <button onclick="switchAdminTab('columns'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/5"><i class="fa-solid fa-table-columns w-5"></i> Kelola Kolom</button>
+          <button onclick="switchAdminTab('genres'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/5"><i class="fa-solid fa-tags w-5"></i> Kelola Genre</button>
           <button onclick="switchAdminTab('settings'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/5"><i class="fa-solid fa-sliders w-5"></i> Pengaturan</button>
           <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2">
             <button onclick="switchView('home'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-white/5"><i class="fa-solid fa-arrow-left w-5"></i> Kembali</button>
@@ -320,6 +324,18 @@
               <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Minimal 50 menit • Nonstop & Full Album</span>
             </div>
             <div id="shelf-long-duration" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-2"></div>
+          </div>
+
+          <!-- Lagu Tidur (Sleep & Relaxation) -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h2 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
+                <span class="w-1 h-4 rounded-full bg-indigo-500"></span>
+                Lagu Tidur & Relaksasi
+              </h2>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pengantar tidur • Menenangkan</span>
+            </div>
+            <div id="shelf-sleep-music" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-2"></div>
           </div>
 
           <!-- Kolom Kustom dari Dashboard Admin -->
@@ -454,13 +470,27 @@
 
           <!-- Admin Tab: Tracks -->
           <div id="admin-tab-tracks" class="hidden space-y-5">
+            <!-- Generate Lagu dari Channel (Max 1000) -->
+            <div class="p-5 rounded-3xl bg-gradient-to-br from-sky-50 to-white dark:from-navy-900 dark:to-navy-800 border border-brand/25 shadow-sm">
+              <h3 class="font-bold mb-1 flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-brand"></i> Generate Lagu dari Channel (Maks. 1000 Lagu)</h3>
+              <p class="text-xs text-slate-500 mb-3">Tarik lagu secara otomatis dari channel pilihan dan kategorikan otomatis berdasarkan judul lagu.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <select id="admin-gen-channel" class="px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 text-sm outline-none focus:ring-2 focus:ring-brand"></select>
+                <input id="admin-gen-limit" type="number" min="1" max="1000" value="50" placeholder="Jumlah Maks (1-1000)" class="px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 text-sm outline-none focus:ring-2 focus:ring-brand" />
+                <button onclick="adminGenerateTracksFromChannel()" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-bold hover:bg-brand-dark transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-bolt"></i> Generate Otomatis
+                </button>
+              </div>
+              <p id="admin-gen-status" class="mt-2 text-xs text-slate-500"></p>
+            </div>
+
             <div class="p-5 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-sm">
               <h3 class="font-bold mb-1">Tambah Lagu Pilihan</h3>
               <p class="text-xs text-slate-500 mb-4">Validasi otomatis aktif: video Shorts / durasi pendek akan ditolak.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <input id="admin-tr-title" type="text" placeholder="Judul Lagu" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
                 <input id="admin-tr-ytid" type="text" placeholder="ID Video / URL YouTube" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
-                <input id="admin-tr-genre" type="text" placeholder="Kategori (Dangdut/Ska/Pop)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
+                <select id="admin-tr-genre" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand"></select>
                 <input id="admin-tr-duration" type="text" placeholder="Durasi (cth: 04:15)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
               </div>
               <button onclick="adminAddTrack()" class="mt-3 px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-bold hover:bg-brand-dark transition">
@@ -473,15 +503,21 @@
           <!-- Admin Tab: Columns (Kelola Kolom Beranda) -->
           <div id="admin-tab-columns" class="hidden space-y-5">
             <div class="p-5 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-sm">
-              <h3 class="font-bold mb-1">Tambah Kolom Beranda Baru</h3>
-              <p class="text-xs text-slate-500 mb-4">Buat rak/kolom musik tambahan berdasarkan kategori genre atau kata kunci channel tertentu.</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <input id="admin-col-title" type="text" placeholder="Judul Kolom (cth: Dangdut Koplo Viral)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
-                <input id="admin-col-genre" type="text" placeholder="Filter Genre (cth: Dangdut / Ska / Pop)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
-                <input id="admin-col-mindur" type="number" min="0" value="0" placeholder="Min. Durasi (menit)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
+              <h3 class="font-bold mb-1">Tambah / Atur Kolom Beranda</h3>
+              <p class="text-xs text-slate-500 mb-4">Pilih genre, jumlah lagu yang ditampilkan, dan gaya tampilan (Grid, Carousel, Slide, Grid Slide, List, Editorial, Text).</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <input id="admin-col-title" type="text" placeholder="Judul Kolom" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
+                <select id="admin-col-genre" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand"></select>
+                <input id="admin-col-mindur" type="number" min="0" value="0" placeholder="Min. Durasi (mnt)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
+                <input id="admin-col-limit" type="number" min="1" max="100" value="12" placeholder="Jumlah Lagu" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
                 <select id="admin-col-layout" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand">
-                  <option value="grid">Tampilan Grid (3 Kolom)</option>
-                  <option value="carousel">Tampilan Geser (Carousel)</option>
+                  <option value="grid">Grid (3 Kolom)</option>
+                  <option value="carousel">Carousel</option>
+                  <option value="slide">Slide (16:9 Lebar)</option>
+                  <option value="grid-slide">Grid Slide (Geser 4 Baris)</option>
+                  <option value="list">List (Daftar Vertikal)</option>
+                  <option value="editorial">Editorial (Kartu Besar)</option>
+                  <option value="text">Text (Hanya Judul & Penyanyi)</option>
                 </select>
               </div>
               <button onclick="adminAddColumn()" class="mt-3 px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-bold hover:bg-brand-dark transition">
@@ -491,14 +527,36 @@
             <div id="admin-columns-list" class="space-y-2.5"></div>
           </div>
 
+          <!-- Admin Tab: Genres (Kelola Genre) -->
+          <div id="admin-tab-genres" class="hidden space-y-5">
+            <div class="p-5 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-sm">
+              <h3 class="font-bold mb-1">Kelola Genre & Kategori</h3>
+              <p class="text-xs text-slate-500 mb-4">Genre yang ditambahkan otomatis muncul di Beranda, Dropdown Kolom, dan Pengelompokan Lagu.</p>
+              <div class="flex flex-wrap gap-3">
+                <input id="admin-genre-input" type="text" placeholder="Nama Genre Baru (cth: Campursari, Jazz, Religi)" class="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
+                <button onclick="adminAddGenre()" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-bold hover:bg-brand-dark transition">
+                  <i class="fa-solid fa-plus mr-1"></i> Tambah Genre
+                </button>
+              </div>
+            </div>
+            <div id="admin-genres-list" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
           <!-- Admin Tab: Settings -->
           <div id="admin-tab-settings" class="hidden space-y-5">
-            <div class="p-6 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
-              <h3 class="font-bold text-lg">Konfigurasi Aplikasi</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-6 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-sm space-y-5">
+              <div>
+                <h3 class="font-bold text-lg">Pengaturan Website & Profil</h3>
+                <p class="text-xs text-slate-500">Sesuaikan identitas website, nama admin, ikon, dan 5 pilihan tema warna aplikasi.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Aplikasi</label>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Website / Aplikasi</label>
                   <input id="setting-app-name" type="text" value="Gandex" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Profil Admin</label>
+                  <input id="setting-admin-profile" type="text" value="Administrator" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-500 mb-1">Filter Durasi Minimum Lagu (detik)</label>
@@ -506,9 +564,34 @@
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Tagline Hero</label>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Tagline / Deskripsi Website</label>
                 <input id="setting-tagline" type="text" value="Musik & Video Lebih Biru, Cepat & Premium." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
               </div>
+
+              <!-- 5 Pilihan Tema Warna -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-2">Pilih Tema Warna (5 Warna)</label>
+                <div class="flex flex-wrap gap-2.5">
+                  <button onclick="applyColorTheme('#0EA5E9','#0284C7','#38BDF8')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2" style="background:#0EA5E9"><span class="w-3 h-3 rounded-full bg-white/40"></span> Biru Elektrik</button>
+                  <button onclick="applyColorTheme('#10B981','#059669','#34D399')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2" style="background:#10B981"><span class="w-3 h-3 rounded-full bg-white/40"></span> Zamrud</button>
+                  <button onclick="applyColorTheme('#8B5CF6','#7C3AED','#A78BFA')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2" style="background:#8B5CF6"><span class="w-3 h-3 rounded-full bg-white/40"></span> Ungu</button>
+                  <button onclick="applyColorTheme('#F97316','#EA580C','#FB923C')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2" style="background:#F97316"><span class="w-3 h-3 rounded-full bg-white/40"></span> Oranye</button>
+                  <button onclick="applyColorTheme('#E11D48','#BE123C','#FB7185')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2" style="background:#E11D48"><span class="w-3 h-3 rounded-full bg-white/40"></span> Merah Mawar</button>
+                </div>
+              </div>
+
+              <!-- Ubah Ikon Aplikasi -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-2">Ubah Ikon Logo Aplikasi</label>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="applyAppIcon('cat')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white transition">🐱 Kucing Oranye (Default)</button>
+                  <button onclick="applyAppIcon('fa-music')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white transition"><i class="fa-solid fa-music mr-1"></i> Not Musik</button>
+                  <button onclick="applyAppIcon('fa-headphones')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white transition"><i class="fa-solid fa-headphones mr-1"></i> Headphones</button>
+                  <button onclick="applyAppIcon('fa-compact-disc')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white transition"><i class="fa-solid fa-compact-disc mr-1"></i> Vinyl Disc</button>
+                  <button onclick="applyAppIcon('fa-bolt')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white transition"><i class="fa-solid fa-bolt mr-1"></i> Petir</button>
+                </div>
+              </div>
+
               <div>
                 <label class="block text-xs font-semibold text-slate-500 mb-1">YouTube Data API v3 Key</label>
                 <input id="yt-api-key-input" type="password" placeholder="AIzaSy..." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
@@ -520,6 +603,13 @@
                 </button>
                 <button onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 text-sm font-semibold hover:bg-slate-300 dark:hover:bg-white/20 transition">
                   <i class="fa-solid fa-download mr-1"></i> Backup JSON
+                </button>
+                <label class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 text-sm font-semibold hover:bg-slate-300 dark:hover:bg-white/20 transition cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1"></i> Restore JSON
+                  <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+                </label>
+                <button onclick="purgeShortsManually()" class="px-4 py-2.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-sm font-semibold hover:bg-amber-500/25 transition">
+                  <i class="fa-solid fa-broom mr-1"></i> Bersihkan Cache Shorts
                 </button>
               </div>
             </div>
@@ -763,7 +853,8 @@
     // STATE, DEFAULT DATA & CORE HELPERS
     // =========================================================================
     const ADMIN_PASSWORD_HASH = 'Gandex123';
-    const CATEGORIES = ['Semua', 'Dangdut', 'Ska', 'Remix & DJ', 'Indie & Rock', 'Pop & Santai', 'Terbaru', 'Trending'];
+    const DEFAULT_CATEGORIES = ['Semua', 'Dangdut', 'Ska', 'Remix & DJ', 'Indie & Rock', 'Pop & Santai', 'Lagu Tidur', 'Terbaru', 'Trending'];
+    let CATEGORIES = JSON.parse(localStorage.getItem('gandex_genres') || 'null') || [...DEFAULT_CATEGORIES];
     const MOODS = ['Mengisi energi', 'Bersantai', 'Senang', 'Tidur', 'Perjalanan', 'Romansa', 'Sedih', 'Pesta', 'Fokus', 'Olahraga'];
 
     const DEMO_CHANNELS = [
@@ -815,7 +906,10 @@
       { ytId: 'kJQP7kiw5Fk', title: 'Energi Terompet Nusantara', artist: 'DENSKA69', channelId: 'DENSKA69', genre: 'Ska', duration: '03:54', durationSec: 234, cover: 'https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg' },
       { ytId: 'RgKAFK5djSk', title: 'DJ Party Full Bass Nonstop', artist: 'Lambe Dower Remix', channelId: 'lambedowerremix', genre: 'Remix & DJ', duration: '58:10', durationSec: 3490, cover: 'https://i.ytimg.com/vi/RgKAFK5djSk/hqdefault.jpg' },
       { ytId: 'OPf0YbXqDm0', title: 'Senja & Distorsi (Official)', artist: 'Rockersenja', channelId: 'Rockersenja', genre: 'Indie & Rock', duration: '04:20', durationSec: 260, cover: 'https://i.ytimg.com/vi/OPf0YbXqDm0/hqdefault.jpg' },
-      { ytId: 'fRh_vgS2dFE', title: 'Kompilasi Lagu Santai Indonesia', artist: 'Gandex Pilihan', channelId: 'UCSikx6liDC7T2FiPckvyVyw', genre: 'Pop & Santai', duration: '64:25', durationSec: 3865, cover: 'https://i.ytimg.com/vi/fRh_vgS2dFE/hqdefault.jpg' }
+      { ytId: 'fRh_vgS2dFE', title: 'Kompilasi Lagu Santai Indonesia', artist: 'Gandex Pilihan', channelId: 'UCSikx6liDC7T2FiPckvyVyw', genre: 'Pop & Santai', duration: '64:25', durationSec: 3865, cover: 'https://i.ytimg.com/vi/fRh_vgS2dFE/hqdefault.jpg' },
+      { ytId: '5qap5aO4i9A', title: 'Musik Pengantar Tidur Hujan & Piano (Full)', artist: 'Gandex Sleep', channelId: 'UCSikx6liDC7T2FiPckvyVyw', genre: 'Lagu Tidur', duration: '72:15', durationSec: 4335, cover: 'https://i.ytimg.com/vi/5qap5aO4i9A/hqdefault.jpg' },
+      { ytId: 'DWcJFNfaw9c', title: 'Lagu Tidur Relaksasi Malam Nonstop', artist: 'Gandex Sleep', channelId: 'Rockersenja', genre: 'Lagu Tidur', duration: '61:40', durationSec: 3700, cover: 'https://i.ytimg.com/vi/DWcJFNfaw9c/hqdefault.jpg' },
+      { ytId: 'lTRiuFIWV54', title: 'Full Album Pop & Akustik Santai 1 Jam', artist: 'Gandex Pilihan', channelId: 'DENSKA69', genre: 'Pop & Santai', duration: '55:30', durationSec: 3330, cover: 'https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault.jpg' }
     ];
 
     let channels = JSON.parse(localStorage.getItem('gandex_channels') || 'null') || DEMO_CHANNELS;
@@ -1243,18 +1337,259 @@
     function renderAdminChannels() {
       const el = document.getElementById('admin-channels-list');
       if (!el) return;
-      el.innerHTML = channels.map((ch, i) => `
+      el.innerHTML = channels.map((ch, i) => {
+        const count = filterLongTracksOnly(tracks.filter(t => t.channelId === ch.id)).length;
+        return `
         <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10">
           <div class="flex items-center gap-3 min-w-0">
             <img src="${ch.avatar}" alt="${ch.name}" class="w-10 h-10 rounded-full object-cover shrink-0" />
             <div class="min-w-0">
               <p class="font-bold text-sm truncate">${ch.name}</p>
-              <p class="text-xs text-slate-500 truncate">${ch.handle || ''} • ${ch.genre}</p>
+              <p class="text-xs text-slate-500 truncate">${ch.handle || ''} • ${ch.genre} • <span class="text-brand font-semibold">${count} lagu</span></p>
             </div>
           </div>
-          <button onclick="channels.splice(${i},1); localStorage.setItem('gandex_channels',JSON.stringify(channels)); renderAdminChannels(); renderChannels(); renderSidebarChannels();" class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="fetchTracksForSingleChannel('${ch.id}', 15)" title="Ambil Lagu dari Channel" class="px-2.5 h-8 rounded-lg bg-brand/10 text-brand text-xs font-bold hover:bg-brand hover:text-white transition"><i class="fa-solid fa-cloud-arrow-down mr-1"></i>Ambil</button>
+            <button onclick="channels.splice(${i},1); localStorage.setItem('gandex_channels',JSON.stringify(channels)); renderAdminChannels(); renderChannels(); renderSidebarChannels();" class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function autoCategorizeGenre(title, fallback = 'Pop & Santai') {
+      const t = (title || '').toLowerCase();
+      if (/tidur|sleep|hujan|rain|lofi|relaks|piano/.test(t)) return 'Lagu Tidur';
+      if (/koplo|dangdut|campursari|kendang/.test(t)) return 'Dangdut';
+      if (/ska|reggae|terompet/.test(t)) return 'Ska';
+      if (/dj|remix|full bass|jedag|breakbeat/.test(t)) return 'Remix & DJ';
+      if (/rock|indie|gitar|metal|punk/.test(t)) return 'Indie & Rock';
+      return fallback;
+    }
+
+    async function fetchTracksForSingleChannel(channelId, maxResults = 20) {
+      const ch = getChannel(channelId);
+      if (!ch) return;
+      if (!ytApiKey) {
+        showToast('Isi YouTube Data API Key di Pengaturan untuk menarik lagu asli.');
+        return;
+      }
+      showToast(`Mengambil lagu dari ${ch.name}...`);
+      try {
+        const q = encodeURIComponent(ch.name || ch.handle || channelId);
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=${Math.min(50, maxResults)}&q=${q}&key=${encodeURIComponent(ytApiKey)}`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        let added = 0;
+        (data.items || []).forEach(item => {
+          const ytId = item.id?.videoId;
+          if (!ytId || tracks.some(x => x.ytId === ytId)) return;
+          const title = item.snippet?.title || 'Tanpa Judul';
+          const tr = {
+            ytId,
+            title,
+            artist: item.snippet?.channelTitle || ch.name,
+            channelId: ch.id,
+            genre: autoCategorizeGenre(title, ch.genre),
+            duration: '04:05',
+            durationSec: 245,
+            cover: item.snippet?.thumbnails?.high?.url || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+          };
+          if (!isShortTrack(tr)) {
+            tracks.unshift(tr);
+            added++;
+          }
+        });
+        localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+        renderAdminChannels();
+        renderAdminTracks();
+        renderAllShelves();
+        renderQuickPicks();
+        showToast(`Berhasil menambahkan ${added} lagu dari ${ch.name}.`);
+      } catch (e) {
+        showToast('Gagal mengambil lagu channel.');
+      }
+    }
+
+    async function adminGenerateTracksFromChannel() {
+      const chId = document.getElementById('admin-gen-channel')?.value;
+      const limit = Math.max(1, Math.min(1000, parseInt(document.getElementById('admin-gen-limit')?.value || '50', 10)));
+      const status = document.getElementById('admin-gen-status');
+      if (!chId) return showToast('Pilih channel terlebih dahulu.');
+      const ch = getChannel(chId);
+      if (status) status.textContent = `Memproses hingga ${limit} lagu dari ${ch.name}...`;
+      if (ytApiKey) {
+        let addedTotal = 0;
+        let pageToken = '';
+        try {
+          while (addedTotal < limit) {
+            const batch = Math.min(50, limit - addedTotal);
+            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=${batch}&q=${encodeURIComponent(ch.name)}${pageToken ? `&pageToken=${pageToken}` : ''}&key=${encodeURIComponent(ytApiKey)}`;
+            const resp = await fetch(url);
+            const data = await resp.json();
+            if (!data.items || !data.items.length) break;
+            data.items.forEach(item => {
+              const ytId = item.id?.videoId;
+              if (!ytId || tracks.some(x => x.ytId === ytId)) return;
+              const title = item.snippet?.title || 'Tanpa Judul';
+              const tr = {
+                ytId,
+                title,
+                artist: item.snippet?.channelTitle || ch.name,
+                channelId: ch.id,
+                genre: autoCategorizeGenre(title, ch.genre),
+                duration: '04:10',
+                durationSec: 250,
+                cover: item.snippet?.thumbnails?.high?.url || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+              };
+              if (!isShortTrack(tr)) {
+                tracks.push(tr);
+                addedTotal++;
+              }
+            });
+            pageToken = data.nextPageToken || '';
+            if (!pageToken) break;
+          }
+          localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+          renderAdminTracks();
+          renderAllShelves();
+          renderQuickPicks();
+          if (status) status.textContent = `Selesai! ${addedTotal} lagu berhasil digenerate & dikategorikan otomatis.`;
+          showToast(`Generate selesai: ${addedTotal} lagu.`);
+        } catch (err) {
+          if (status) status.textContent = 'Terjadi kesalahan saat memanggil YouTube API.';
+        }
+      } else {
+        if (status) status.textContent = 'Isi YouTube API Key di tab Pengaturan untuk generate lagu dari YouTube (maks. 1000).';
+        showToast('Masukkan YouTube API Key terlebih dahulu.');
+      }
+    }
+
+    function adminAddChannel() {
+      const name = document.getElementById('admin-ch-name').value.trim();
+      const handle = document.getElementById('admin-ch-handle').value.trim();
+      const genre = document.getElementById('admin-ch-genre').value.trim() || 'Pop & Santai';
+      if (!name || !handle) return showToast('Isi nama dan handle/ID channel.');
+      const newId = handle.replace('@', '');
+      channels.push({
+        id: newId,
+        name,
+        handle,
+        genre,
+        subscribers: '-',
+        avatar: `https://placehold.co/160x160/0284C7/FFFFFF?text=${encodeURIComponent(name.slice(0, 2).toUpperCase())}`,
+        banner: `https://placehold.co/1200x360/0369A1/FFFFFF?text=${encodeURIComponent(name)}`,
+        description: `Channel pilihan ${genre}.`
+      });
+      localStorage.setItem('gandex_channels', JSON.stringify(channels));
+      renderAdminChannels();
+      renderChannels();
+      renderSidebarChannels();
+      populateAdminSelects();
+      showToast('Channel ditambahkan.');
+      if (ytApiKey) fetchTracksForSingleChannel(newId, 15);
+    }
+
+    function populateAdminSelects() {
+      const genreOpts = CATEGORIES.filter(c => c !== 'Semua').map(g => `<option value="${g}">${g}</option>`).join('');
+      const colGenre = document.getElementById('admin-col-genre');
+      if (colGenre) colGenre.innerHTML = `<option value="">Semua Genre</option>${genreOpts}`;
+      const trGenre = document.getElementById('admin-tr-genre');
+      if (trGenre) trGenre.innerHTML = genreOpts;
+      const genCh = document.getElementById('admin-gen-channel');
+      if (genCh) genCh.innerHTML = channels.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    }
+
+    function renderAdminGenres() {
+      const el = document.getElementById('admin-genres-list');
+      if (!el) return;
+      el.innerHTML = CATEGORIES.map((g, i) => `
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 text-xs font-bold">
+          <span>${g}</span>
+          ${g === 'Semua' ? '' : `<button onclick="adminDeleteGenre(${i})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-xmark"></i></button>`}
         </div>
       `).join('');
+    }
+
+    function adminAddGenre() {
+      const inp = document.getElementById('admin-genre-input');
+      const val = (inp?.value || '').trim();
+      if (!val) return showToast('Masukkan nama genre.');
+      if (CATEGORIES.some(c => c.toLowerCase() === val.toLowerCase())) return showToast('Genre sudah ada.');
+      CATEGORIES.push(val);
+      localStorage.setItem('gandex_genres', JSON.stringify(CATEGORIES));
+      inp.value = '';
+      renderAdminGenres();
+      renderCategoryChips();
+      populateAdminSelects();
+      renderExplore();
+      showToast(`Genre "${val}" ditambahkan.`);
+    }
+
+    function adminDeleteGenre(i) {
+      CATEGORIES.splice(i, 1);
+      localStorage.setItem('gandex_genres', JSON.stringify(CATEGORIES));
+      renderAdminGenres();
+      renderCategoryChips();
+      populateAdminSelects();
+      renderExplore();
+    }
+
+    function applyColorTheme(main, dark, light) {
+      localStorage.setItem('gandex_color_theme', JSON.stringify({ main, dark, light }));
+      document.documentElement.style.setProperty('--brand-color', main);
+      const styleId = 'gandex-dynamic-theme';
+      let st = document.getElementById(styleId);
+      if (!st) {
+        st = document.createElement('style');
+        st.id = styleId;
+        document.head.appendChild(st);
+      }
+      st.textContent = `.bg-brand{background-color:${main}!important}.text-brand{color:${main}!important}.border-brand{border-color:${main}!important}.hover\\:bg-brand-dark:hover{background-color:${dark}!important}`;
+      showToast('Tema warna diperbarui!');
+    }
+
+    function applyAppIcon(iconKey) {
+      localStorage.setItem('gandex_app_icon', iconKey);
+      const box = document.querySelector('#sidebar-brand-row > div:first-child');
+      if (!box) return;
+      if (iconKey === 'cat') {
+        box.innerHTML = `<svg viewBox="0 0 64 64" class="w-6 h-6" fill="none"><path d="M12 24L18 8L28 19H36L46 8L52 24C54 32 52 46 32 54C12 46 10 32 12 24Z" fill="#F97316"/><circle cx="24" cy="31" r="3.2" fill="#0F172A"/><circle cx="40" cy="31" r="3.2" fill="#0F172A"/><path d="M29 38L32 41L35 38" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      } else {
+        box.innerHTML = `<i class="fa-solid ${iconKey} text-white text-sm"></i>`;
+      }
+      showToast('Ikon logo diperbarui!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const d = JSON.parse(reader.result);
+          if (Array.isArray(d.channels)) channels = d.channels;
+          if (Array.isArray(d.tracks)) tracks = filterLongTracksOnly(d.tracks);
+          if (Array.isArray(d.customColumns)) customColumns = d.customColumns;
+          if (d.analytics) analytics = d.analytics;
+          localStorage.setItem('gandex_channels', JSON.stringify(channels));
+          localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+          localStorage.setItem('gandex_columns', JSON.stringify(customColumns));
+          localStorage.setItem('gandex_analytics', JSON.stringify(analytics));
+          renderChannels(); renderSidebarChannels(); renderAllShelves(); renderQuickPicks();
+          showToast('Backup JSON berhasil dipulihkan!');
+        } catch (e) {
+          showToast('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function purgeShortsManually() {
+      const before = tracks.length;
+      tracks = filterLongTracksOnly(tracks);
+      localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+      renderAllShelves(); renderQuickPicks();
+      showToast(`Cache dibersihkan (${before - tracks.length} video Shorts dihapus).`);
     }
 
     function adminAddChannel() {
@@ -1316,9 +1651,10 @@
       const title = document.getElementById('admin-col-title').value.trim();
       const genre = document.getElementById('admin-col-genre').value.trim();
       const minMinutes = parseInt(document.getElementById('admin-col-mindur').value || '0', 10) || 0;
+      const limit = Math.max(1, Math.min(100, parseInt(document.getElementById('admin-col-limit').value || '12', 10)));
       const layout = document.getElementById('admin-col-layout').value || 'grid';
       if (!title) return showToast('Isi judul kolom.');
-      customColumns.push({ title, genre, minMinutes, layout, enabled: true });
+      customColumns.push({ title, genre, minMinutes, limit, layout, enabled: true });
       localStorage.setItem('gandex_columns', JSON.stringify(customColumns));
       renderAdminColumns();
       renderCustomColumns();
@@ -1446,6 +1782,15 @@
           : '<div class="col-span-full p-4 rounded-2xl bg-white/70 dark:bg-navy-900 border border-dashed border-slate-300 dark:border-white/15 text-xs text-slate-500">Belum ada mix berdurasi ≥ 50 menit. Sinkronkan YouTube API Key atau tambahkan lewat Panel Admin.</div>';
       }
 
+      // Lagu Tidur & Relaksasi
+      const slEl = document.getElementById('shelf-sleep-music');
+      if (slEl) {
+        const sleepTracks = longTracks.filter(t => (t.genre || '').toLowerCase().includes('tidur') || /tidur|sleep|hujan|relaks/i.test(t.title || ''));
+        slEl.innerHTML = sleepTracks.length
+          ? sleepTracks.map(trackRowHtml).join('')
+          : '<div class="col-span-full p-4 rounded-2xl bg-white/70 dark:bg-navy-900 border border-dashed border-slate-300 dark:border-white/15 text-xs text-slate-500">Belum ada lagu tidur. Tambahkan lagu dengan genre Lagu Tidur di Panel Admin.</div>';
+      }
+
       renderCustomColumns();
       renderNusantaraShelf();
     }
@@ -1489,10 +1834,34 @@
         if (col.minMinutes > 0) {
           list = list.filter(t => (t.durationSec || parseDurationToSec(t.duration)) >= col.minMinutes * 60);
         }
+        const maxItems = col.limit || 12;
+        list = list.slice(0, maxItems);
         if (!list.length) return '';
-        const body = col.layout === 'carousel'
-          ? `<div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">${list.slice(0, 12).map(t => `<div class="w-60 shrink-0">${trackRowHtml(t)}</div>`).join('')}</div>`
-          : `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">${list.slice(0, 9).map(trackRowHtml).join('')}</div>`;
+        let body = '';
+        if (col.layout === 'carousel') {
+          body = `<div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">${list.map(t => `<div class="w-60 shrink-0">${trackRowHtml(t)}</div>`).join('')}</div>`;
+        } else if (col.layout === 'slide') {
+          body = `<div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">${list.map(t => {
+            const idx = tracks.findIndex(x => x.ytId === t.ytId);
+            return `<div onclick="playTrackByIndex(${idx})" class="w-72 shrink-0 cursor-pointer group"><div class="aspect-video rounded-2xl overflow-hidden bg-slate-900 mb-2"><img src="${t.cover}" class="w-full h-full object-cover group-hover:scale-105 transition" /></div><p class="font-bold text-xs truncate">${t.title}</p><p class="text-[11px] text-slate-500 truncate">${t.artist}</p></div>`;
+          }).join('')}</div>`;
+        } else if (col.layout === 'grid-slide') {
+          body = `<div class="grid grid-rows-4 grid-flow-col auto-cols-[290px] gap-2.5 overflow-x-auto no-scrollbar pb-1">${list.map(trackRowHtml).join('')}</div>`;
+        } else if (col.layout === 'list') {
+          body = `<div class="space-y-1.5">${list.map(trackRowHtml).join('')}</div>`;
+        } else if (col.layout === 'editorial') {
+          body = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${list.map(t => {
+            const idx = tracks.findIndex(x => x.ytId === t.ytId);
+            return `<div onclick="playTrackByIndex(${idx})" class="relative h-36 rounded-2xl overflow-hidden cursor-pointer group"><img src="${t.cover}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" /><div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent p-4 flex flex-col justify-end text-white"><p class="font-extrabold text-sm truncate">${t.title}</p><p class="text-[11px] text-white/80 truncate">${t.artist} • ${t.duration || '--:--'}</p></div></div>`;
+          }).join('')}</div>`;
+        } else if (col.layout === 'text') {
+          body = `<div class="divide-y divide-slate-200/70 dark:divide-white/10 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-white/10">${list.map(t => {
+            const idx = tracks.findIndex(x => x.ytId === t.ytId);
+            return `<div onclick="playTrackByIndex(${idx})" class="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-brand/5 transition"><p class="font-bold text-xs sm:text-sm truncate">${t.title}</p><span class="text-xs text-slate-500 shrink-0 ml-3">${t.artist}</span></div>`;
+          }).join('')}</div>`;
+        } else {
+          body = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">${list.map(trackRowHtml).join('')}</div>`;
+        }
         return `
           <div>
             <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -2020,7 +2389,7 @@
     }
 
     function switchAdminTab(tab) {
-      ['analytics', 'channels', 'tracks', 'columns', 'settings'].forEach(t => {
+      ['analytics', 'channels', 'tracks', 'columns', 'genres', 'settings'].forEach(t => {
         const el = document.getElementById(`admin-tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -2028,10 +2397,12 @@
         const active = btn.dataset.adminNav === tab;
         btn.className = `admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-brand text-white shadow-blue-glow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'}`;
       });
+      populateAdminSelects();
       if (tab === 'analytics') renderAdminAnalytics();
       if (tab === 'channels') renderAdminChannels();
       if (tab === 'tracks') renderAdminTracks();
       if (tab === 'columns') renderAdminColumns();
+      if (tab === 'genres') renderAdminGenres();
       if (tab === 'settings') {
         document.getElementById('yt-api-key-input').value = ytApiKey;
         document.getElementById('setting-min-duration').value = getMinDurationSec();
@@ -2087,6 +2458,10 @@
       renderExplore();
       updateLibraryStats();
       updateSyncCacheBadge();
+      const savedTheme = JSON.parse(localStorage.getItem('gandex_color_theme') || 'null');
+      if (savedTheme?.main) applyColorTheme(savedTheme.main, savedTheme.dark, savedTheme.light);
+      const savedIcon = localStorage.getItem('gandex_app_icon');
+      if (savedIcon) applyAppIcon(savedIcon);
       if (tracks.length > 0) safeLoadTrack(0);
 
       if (ytApiKey) {
