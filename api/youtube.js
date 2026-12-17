@@ -8,7 +8,7 @@
  * - /api/youtube?action=search&q=kata_kunci&maxResults=16
  */
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   // Header CORS agar dapat dipanggil dari frontend
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
@@ -46,18 +46,17 @@ export default async function handler(req, res) {
     const data = await ytResp.json();
 
     if (!ytResp.ok) {
-      return res.status(ytResp.status).json({
-        ok: false,
-        error: data?.error?.message || 'Gagal mengambil data dari YouTube API.'
-      });
-    }
+    const cleanText = (s = '') =>
+      String(s).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
+    const isShort = (title = '') => /#shorts?\b|\/shorts\/|short video/i.test(title);
 
     const tracks = (data.items || [])
       .filter(item => item.id?.videoId && item.snippet)
       .map(item => ({
         ytId: item.id.videoId,
-        title: item.snippet.title || 'Tanpa Judul',
-        artist: item.snippet.channelTitle || 'YouTube',
+        title: cleanText(item.snippet.title || 'Tanpa Judul'),
+        artist: cleanText(item.snippet.channelTitle || 'YouTube'),
         channelId: item.snippet.channelId || '',
         genre: action === 'trending' ? 'Trending' : 'Musik',
         duration: '04:05',
@@ -66,7 +65,8 @@ export default async function handler(req, res) {
           item.snippet.thumbnails?.high?.url ||
           item.snippet.thumbnails?.medium?.url ||
           `https://i.ytimg.com/vi/${item.id.videoId}/hqdefault.jpg`
-      }));
+      }))
+      .filter(t => !isShort(t.title));
 
     return res.status(200).json({
       ok: true,
