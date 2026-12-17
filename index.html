@@ -177,15 +177,30 @@
       <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800"><i class="fa-solid fa-xmark text-lg"></i></button>
     </div>
     <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
-      <button onclick="switchView('home'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-house w-5"></i> Beranda</button>
-      <button onclick="switchView('explore'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-compass w-5"></i> Jelajahi</button>
-      <button onclick="switchView('library'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-book-open w-5"></i> Koleksi</button>
-      <button onclick="switchView('search'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-magnifying-glass w-5"></i> Cari</button>
-      <div class="pt-4 pb-2 px-3">
-        <div class="h-px bg-slate-200 dark:bg-white/10 mb-3"></div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Channel Pilihan</span>
+      <div id="mobile-public-nav" class="space-y-1.5">
+        <button onclick="switchView('home'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-house w-5"></i> Beranda</button>
+        <button onclick="switchView('explore'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-compass w-5"></i> Jelajahi</button>
+        <button onclick="switchView('library'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-book-open w-5"></i> Koleksi</button>
+        <button onclick="switchView('search'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-magnifying-glass w-5"></i> Cari</button>
+        <div class="pt-4 pb-2 px-3">
+          <div class="h-px bg-slate-200 dark:bg-white/10 mb-3"></div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Channel Pilihan</span>
+        </div>
+        <div id="mobile-drawer-channels" class="space-y-1"></div>
       </div>
-      <div id="mobile-drawer-channels" class="space-y-1"></div>
+
+      <div id="mobile-admin-nav" class="hidden space-y-1.5">
+        <div class="px-3 pb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand">Menu Dashboard Admin</span>
+        </div>
+        <button onclick="switchAdminTab('analytics'); toggleMobileDrawer(false);" data-adminnav="analytics" class="admin-sidebar-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-chart-line w-5"></i> Analitik & Statistik</button>
+        <button onclick="switchAdminTab('channels'); toggleMobileDrawer(false);" data-adminnav="channels" class="admin-sidebar-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-users w-5"></i> Kelola Channel</button>
+        <button onclick="switchAdminTab('tracks'); toggleMobileDrawer(false);" data-adminnav="tracks" class="admin-sidebar-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-music w-5"></i> Kelola Lagu</button>
+        <button onclick="switchAdminTab('settings'); toggleMobileDrawer(false);" data-adminnav="settings" class="admin-sidebar-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-sliders w-5"></i> Pengaturan</button>
+        <div class="pt-4 pb-1 px-3"><div class="h-px bg-slate-200 dark:bg-white/10"></div></div>
+        <button onclick="switchView('home'); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-brand/10 hover:text-brand transition"><i class="fa-solid fa-arrow-left w-5"></i> Kembali ke Aplikasi</button>
+        <button onclick="logoutAdmin(); toggleMobileDrawer(false);" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-500 hover:bg-rose-500/10 transition"><i class="fa-solid fa-right-from-bracket w-5"></i> Logout Admin</button>
+      </div>
     </nav>
     <div class="p-3 border-t border-slate-200 dark:border-white/10">
       <button onclick="openSettingsModal(); toggleMobileDrawer(false);" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-navy-800 transition">
@@ -221,41 +236,78 @@
 
       <!-- Navigation Links -->
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
-        <button onclick="switchView('home')" data-nav="home" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <i class="fa-solid fa-house text-base w-5 text-center"></i>
-          <span class="sidebar-label">Beranda</span>
-        </button>
-        <button onclick="switchView('explore')" data-nav="explore" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <i class="fa-solid fa-compass text-base w-5 text-center"></i>
-          <span class="sidebar-label">Jelajahi</span>
-        </button>
-        <button onclick="switchView('library')" data-nav="library" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <i class="fa-solid fa-book-open text-base w-5 text-center"></i>
-          <span class="sidebar-label">Koleksi</span>
-        </button>
-        <button onclick="switchView('search')" data-nav="search" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <i class="fa-solid fa-magnifying-glass text-base w-5 text-center"></i>
-          <span class="sidebar-label">Cari</span>
-        </button>
+        <div id="desktop-public-nav" class="space-y-1.5">
+          <button onclick="switchView('home')" data-nav="home" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i class="fa-solid fa-house text-base w-5 text-center"></i>
+            <span class="sidebar-label">Beranda</span>
+          </button>
+          <button onclick="switchView('explore')" data-nav="explore" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i class="fa-solid fa-compass text-base w-5 text-center"></i>
+            <span class="sidebar-label">Jelajahi</span>
+          </button>
+          <button onclick="switchView('library')" data-nav="library" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i class="fa-solid fa-book-open text-base w-5 text-center"></i>
+            <span class="sidebar-label">Koleksi</span>
+          </button>
+          <button onclick="switchView('search')" data-nav="search" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i class="fa-solid fa-magnifying-glass text-base w-5 text-center"></i>
+            <span class="sidebar-label">Cari</span>
+          </button>
 
-        <!-- Channel Quick Links -->
-        <div class="sidebar-label pt-4 pb-1 px-3">
-          <div class="h-px bg-slate-200 dark:bg-white/10 mb-3"></div>
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Channel Pilihan</span>
-        </div>
-        <div id="sidebar-channels" class="sidebar-label space-y-1"></div>
-
-        <!-- Custom Playlists -->
-        <div class="sidebar-label pt-4 pb-1 px-3">
-          <div class="h-px bg-slate-200 dark:bg-white/10 mb-3"></div>
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Playlist Saya</span>
-            <button onclick="openCreatePlaylistModal()" class="text-brand hover:text-white hover:bg-brand rounded-lg p-1 transition" title="Buat Playlist Baru">
-              <i class="fa-solid fa-plus text-xs"></i>
-            </button>
+          <!-- Channel Quick Links -->
+          <div class="sidebar-label pt-4 pb-1 px-3">
+            <div class="h-px bg-slate-200 dark:bg-white/10 mb-3"></div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Channel Pilihan</span>
           </div>
+          <div id="sidebar-channels" class="sidebar-label space-y-1"></div>
+
+          <!-- Custom Playlists -->
+          <div class="sidebar-label pt-4 pb-1 px-3">
+            <div class="h-px bg-slate-200 dark:bg-white/10 mb-3"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Playlist Saya</span>
+              <button onclick="openCreatePlaylistModal()" class="text-brand hover:text-white hover:bg-brand rounded-lg p-1 transition" title="Buat Playlist Baru">
+                <i class="fa-solid fa-plus text-xs"></i>
+              </button>
+            </div>
+          </div>
+          <div id="sidebar-playlists" class="sidebar-label space-y-1"></div>
         </div>
-        <div id="sidebar-playlists" class="sidebar-label space-y-1"></div>
+
+        <div id="desktop-admin-nav" class="hidden space-y-1.5">
+          <div class="sidebar-label px-3 pb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand">Dashboard Admin</span>
+          </div>
+          <button onclick="switchAdminTab('analytics')" data-adminnav="analytics" class="admin-sidebar-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i class="fa-solid fa-chart-line text-base w-5 text-center"></i>
+            <span class="sidebar-label">Analitik & Statistik</span>
+          </button>
+          <button onclick="switchAdminTab('channels')" data-adminnav="channels" class="admin-sidebar-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i class="fa-solid fa-users text-base w-5 text-center"></i>
+            <span class="sidebar-label">Kelola Channel</span>
+          </button>
+          <button onclick="switchAdminTab('tracks')" data-adminnav="tracks" class="admin-sidebar-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i class="fa-solid fa-music text-base w-5 text-center"></i>
+            <span class="sidebar-label">Kelola Lagu</span>
+          </button>
+          <button onclick="switchAdminTab('settings')" data-adminnav="settings" class="admin-sidebar-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i class="fa-solid fa-sliders text-base w-5 text-center"></i>
+            <span class="sidebar-label">Pengaturan</span>
+          </button>
+
+          <div class="sidebar-label pt-4 pb-1 px-3">
+            <div class="h-px bg-slate-200 dark:bg-white/10 mb-3"></div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Aksi Cepat</span>
+          </div>
+          <button onclick="switchView('home')" class="w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-brand/10 hover:text-brand transition">
+            <i class="fa-solid fa-arrow-left text-base w-5 text-center"></i>
+            <span class="sidebar-label">Kembali ke Aplikasi</span>
+          </button>
+          <button onclick="logoutAdmin()" class="w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-500 hover:bg-rose-500/10 transition">
+            <i class="fa-solid fa-right-from-bracket text-base w-5 text-center"></i>
+            <span class="sidebar-label">Logout Admin</span>
+          </button>
+        </div>
       </nav>
 
       <!-- Bottom Actions -->
@@ -305,6 +357,10 @@
           <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-2.5 rounded-full bg-slate-100 dark:bg-navy-800/80 hover:bg-slate-200 dark:hover:bg-navy-700 text-slate-700 dark:text-brand-bright transition" title="Ganti Tema Terang / Gelap">
             <i class="fa-solid fa-sun dark:hidden"></i>
             <i class="fa-solid fa-moon hidden dark:inline"></i>
+          </button>
+
+          <button onclick="openAdminAccess()" class="p-2.5 rounded-full bg-slate-100 dark:bg-navy-800/80 hover:bg-brand hover:text-white text-slate-700 dark:text-slate-200 transition" title="Panel Admin Gandex">
+            <i class="fa-solid fa-shield-halved"></i>
           </button>
 
           <button onclick="switchView('library')" class="w-9 h-9 rounded-full bg-gradient-to-br from-brand to-brand-deep text-white font-bold text-sm flex items-center justify-center shadow-md ring-2 ring-brand/30">
@@ -537,6 +593,234 @@
           </div>
 
           <div id="search-results" class="space-y-2"></div>
+        </section>
+
+        <!-- 6. ADMIN PANEL VIEW -->
+        <section id="view-admin" class="app-view hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand to-brand-deep text-white flex items-center justify-center shadow-blue-glow-sm">
+                <i class="fa-solid fa-shield-halved text-xl"></i>
+              </div>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Panel Admin Gandex</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Analitik, manajemen channel, lagu pilihan & pengaturan aplikasi</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="switchView('home')" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-navy-900 hover:bg-brand/15 hover:text-brand transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
+              </button>
+              <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white transition">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+              </button>
+            </div>
+          </div>
+
+          <!-- Admin Navigation Tabs -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 border-b border-slate-200 dark:border-white/10">
+            <button onclick="switchAdminTab('analytics')" data-admintab="analytics" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 border-brand text-brand transition">
+              <i class="fa-solid fa-chart-line mr-1.5"></i> Analitik & Statistik
+            </button>
+            <button onclick="switchAdminTab('channels')" data-admintab="channels" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-brand transition">
+              <i class="fa-solid fa-users mr-1.5"></i> Kelola Channel
+            </button>
+            <button onclick="switchAdminTab('tracks')" data-admintab="tracks" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-brand transition">
+              <i class="fa-solid fa-music mr-1.5"></i> Kelola Lagu
+            </button>
+            <button onclick="switchAdminTab('settings')" data-admintab="settings" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-brand transition">
+              <i class="fa-solid fa-sliders mr-1.5"></i> Pengaturan
+            </button>
+          </div>
+
+          <!-- TAB 1: ANALITIK & STATISTIK -->
+          <div id="admin-tab-analytics" class="admin-tab-panel space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Pemutaran</p>
+                <p id="kpi-total-plays" class="text-2xl sm:text-3xl font-extrabold text-brand mt-1">0</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Pencarian</p>
+                <p id="kpi-total-searches" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1">0</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Channel Pilihan</p>
+                <p id="kpi-total-channels" class="text-2xl sm:text-3xl font-extrabold text-emerald-500 mt-1">0</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Lagu Pilihan</p>
+                <p id="kpi-total-tracks" class="text-2xl sm:text-3xl font-extrabold text-cat-orange mt-1">0</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-3">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-fire text-brand"></i> Top 10 Lagu Terbanyak Diputar</h3>
+                <div id="admin-top-tracks" class="space-y-2.5 text-xs"></div>
+              </div>
+              <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-3">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-magnifying-glass text-sky-400"></i> Top 10 Kata Kunci Terbanyak Dicari</h3>
+                <div id="admin-top-searches" class="space-y-2.5 text-xs"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-3">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-trophy text-amber-400"></i> Statistik Channel Terpopuler</h3>
+                <div id="admin-top-channels" class="space-y-2.5 text-xs"></div>
+              </div>
+              <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-brand"></i> Aktivitas Terbaru</h3>
+                  <button onclick="resetAnalytics()" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition">Reset Analitik</button>
+                </div>
+                <div id="admin-recent-activity" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: KELOLA CHANNEL PILIHAN -->
+          <div id="admin-tab-channels" class="admin-tab-panel hidden space-y-5">
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 id="admin-ch-form-title" class="font-bold text-sm">Tambah Channel Pilihan Baru</h3>
+                <button onclick="syncYouTubeChannels(true)" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand/15 text-brand hover:bg-brand hover:text-white transition">
+                  <i class="fa-solid fa-rotate mr-1"></i> Sinkronkan YouTube API
+                </button>
+              </div>
+              <input type="hidden" id="adm-ch-edit-id" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <input id="adm-ch-name" type="text" placeholder="Nama Channel *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                <input id="adm-ch-handle" type="text" placeholder="Handle / URL / ID YouTube *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                <select id="adm-ch-genre" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand">
+                  <option value="Dangdut">Dangdut</option>
+                  <option value="Ska">Ska</option>
+                  <option value="Remix & DJ">Remix & DJ</option>
+                  <option value="Indie & Rock">Indie & Rock</option>
+                  <option value="Pop & Santai">Pop & Santai</option>
+                </select>
+                <input id="adm-ch-avatar" type="text" placeholder="URL Foto Profil (opsional)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                <input id="adm-ch-banner" type="text" placeholder="URL Banner (opsional)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                <input id="adm-ch-subs" type="text" placeholder="Label Subscriber (misal: 15K Sub)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+              </div>
+              <textarea id="adm-ch-desc" rows="2" placeholder="Deskripsi singkat channel..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:border-brand"></textarea>
+              <div class="flex items-center gap-2">
+                <button onclick="saveAdminChannel()" class="px-5 py-2 rounded-full bg-brand hover:bg-brand-deep text-white text-xs font-bold transition">Simpan Channel</button>
+                <button onclick="clearAdminChannelForm()" class="px-4 py-2 rounded-full bg-slate-200 dark:bg-navy-800 text-xs font-semibold">Reset Form</button>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 overflow-x-auto">
+              <table class="w-full text-left text-xs min-w-[560px]">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-white/10 text-slate-500 uppercase text-[10px]">
+                    <th class="pb-2.5 pr-3">Channel</th>
+                    <th class="pb-2.5 pr-3">Kategori</th>
+                    <th class="pb-2.5 pr-3">Subscriber</th>
+                    <th class="pb-2.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-channels-tbody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: KELOLA LAGU PILIHAN -->
+          <div id="admin-tab-tracks" class="admin-tab-panel hidden space-y-5">
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-4">
+              <h3 id="admin-tr-form-title" class="font-bold text-sm">Tambah Lagu Pilihan Baru</h3>
+              <input type="hidden" id="adm-tr-edit-id" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <input id="adm-tr-title" type="text" placeholder="Judul Lagu *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                <input id="adm-tr-artist" type="text" placeholder="Artis / Nama Channel *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                <select id="adm-tr-genre" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand">
+                  <option value="Dangdut">Dangdut</option>
+                  <option value="Ska">Ska</option>
+                  <option value="Remix & DJ">Remix & DJ</option>
+                  <option value="Indie & Rock">Indie & Rock</option>
+                  <option value="Pop & Santai">Pop & Santai</option>
+                </select>
+                <input id="adm-tr-url" type="text" placeholder="URL / ID Video YouTube" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                <input id="adm-tr-duration" type="number" min="90" placeholder="Durasi detik (min. 90)" value="240" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                <input id="adm-tr-cover" type="text" placeholder="URL Thumbnail (opsional)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+              </div>
+              <p class="text-[11px] text-amber-500 font-medium"><i class="fa-solid fa-filter mr-1"></i> Filter Shorts aktif: Lagu wajib berdurasi minimal <span id="adm-min-dur-label">90</span> detik.</p>
+              <div class="flex items-center gap-2">
+                <button onclick="saveAdminTrack()" class="px-5 py-2 rounded-full bg-brand hover:bg-brand-deep text-white text-xs font-bold transition">Simpan Lagu</button>
+                <button onclick="clearAdminTrackForm()" class="px-4 py-2 rounded-full bg-slate-200 dark:bg-navy-800 text-xs font-semibold">Reset Form</button>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <input id="adm-tr-search" type="text" oninput="renderAdminTracks()" placeholder="Cari lagu di tabel admin..." class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 text-xs flex-1 min-w-[180px] focus:outline-none focus:border-brand" />
+                <select id="adm-tr-filter-genre" onchange="renderAdminTracks()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 text-xs">
+                  <option value="Semua">Semua Kategori</option>
+                  <option value="Dangdut">Dangdut</option>
+                  <option value="Ska">Ska</option>
+                  <option value="Remix & DJ">Remix & DJ</option>
+                  <option value="Indie & Rock">Indie & Rock</option>
+                  <option value="Pop & Santai">Pop & Santai</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs min-w-[600px]">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-white/10 text-slate-500 uppercase text-[10px]">
+                      <th class="pb-2.5 pr-3">Lagu</th>
+                      <th class="pb-2.5 pr-3">Kategori</th>
+                      <th class="pb-2.5 pr-3">Durasi</th>
+                      <th class="pb-2.5 pr-3">Diputar</th>
+                      <th class="pb-2.5 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-tracks-tbody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: PENGATURAN APLIKASI & BACKUP -->
+          <div id="admin-tab-settings" class="admin-tab-panel hidden space-y-5">
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-4">
+              <h3 class="font-bold text-sm">Konfigurasi Aplikasi</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="space-y-1">
+                  <label class="font-semibold text-slate-500">Nama Aplikasi</label>
+                  <input id="adm-set-appname" type="text" value="Gandex" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                </div>
+                <div class="space-y-1">
+                  <label class="font-semibold text-slate-500">Filter Durasi Minimum Lagu (detik)</label>
+                  <input id="adm-set-mindur" type="number" min="60" value="90" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                </div>
+                <div class="space-y-1 sm:col-span-2">
+                  <label class="font-semibold text-slate-500">Tagline Hero</label>
+                  <input id="adm-set-tagline" type="text" value="Musik & Video Lebih Biru, Cepat & Premium." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                </div>
+                <div class="space-y-1 sm:col-span-2">
+                  <label class="font-semibold text-slate-500">YouTube Data API v3 Key</label>
+                  <input id="adm-set-apikey" type="password" placeholder="Tempel API Key YouTube..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 focus:outline-none focus:border-brand" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="saveAdminAppSettings()" class="px-5 py-2 rounded-full bg-brand hover:bg-brand-deep text-white text-xs font-bold transition">Simpan Pengaturan</button>
+                <button onclick="syncYouTubeChannels(true)" class="px-4 py-2 rounded-full bg-slate-200 dark:bg-navy-800 text-xs font-bold hover:text-brand transition">Uji & Sinkronkan API</button>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 space-y-4">
+              <h3 class="font-bold text-sm">Backup, Restore & Reset</h3>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportAdminBackup()" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"><i class="fa-solid fa-download mr-1.5"></i> Export Backup JSON</button>
+                <label class="px-4 py-2 rounded-full bg-brand/15 text-brand hover:bg-brand hover:text-white text-xs font-bold cursor-pointer transition">
+                  <i class="fa-solid fa-upload mr-1.5"></i> Import Backup JSON
+                  <input type="file" accept="application/json" onchange="importAdminBackup(event)" class="hidden" />
+                </label>
+                <button onclick="resetAllAppData()" class="px-4 py-2 rounded-full bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition"><i class="fa-solid fa-trash mr-1.5"></i> Reset ke Pengaturan Awal</button>
+              </div>
+            </div>
+          </div>
         </section>
 
       </main>
@@ -808,6 +1092,36 @@
       </div>
     </div>
 
+    <!-- ADMIN LOGIN MODAL (Password Only: Gandex123) -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 rounded-3xl max-w-sm w-full p-6 space-y-5 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-brand/15 text-brand flex items-center justify-center">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold">Login Admin Gandex</h3>
+              <p class="text-[11px] text-slate-500">Masukkan password admin</p>
+            </div>
+          </div>
+          <button onclick="closeModal('admin-login-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="submitAdminLogin(event)" class="space-y-3">
+          <div class="relative">
+            <input id="admin-password-input" type="password" placeholder="Password Admin" autocomplete="off" class="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/25" />
+            <button type="button" onclick="toggleAdminPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand">
+              <i id="admin-pw-eye" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <p id="admin-login-error" class="hidden text-xs font-semibold text-rose-500"></p>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-gradient-to-r from-brand to-brand-deep text-white text-sm font-bold shadow-blue-glow-sm hover:opacity-95 transition">
+            Masuk Panel Admin
+          </button>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <!-- YouTube IFrame Player API -->
@@ -888,6 +1202,24 @@
       return ch.genre ? `Official ${ch.genre} Channel` : 'Official Artist Channel';
     }
 
+    // Safely resolve a channel by id with fallback
+    function getChannel(channelId) {
+      return (
+        DEMO_CHANNELS.find(c => c.id === channelId) ||
+        DEMO_CHANNELS[0] || {
+          id: '',
+          name: 'Gandex Music',
+          handle: '@Gandex',
+          genre: 'Musik',
+          subscribers: '0 Sub',
+          url: 'https://www.youtube.com',
+          avatar: 'https://placehold.co/320x320/0284C7/FFFFFF?text=G',
+          banner: 'https://placehold.co/1200x400/0369A1/E0F2FE?text=GANDEX+MUSIC',
+          desc: 'Koleksi musik pilihan Gandex.'
+        }
+      );
+    }
+
     function shuffleArray(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
@@ -916,14 +1248,347 @@
     let recentIds = JSON.parse(localStorage.getItem('gandex_recent') || '["t1","t2"]');
     let playlists = JSON.parse(localStorage.getItem('gandex_playlists') || '[{"id":"p1","name":"Ska & Remix Favorit","trackIds":["t3","t4","t6"]}]');
     let ytApiKey = localStorage.getItem('gandex_yt_api_key') || '';
+    let minTrackDuration = parseInt(localStorage.getItem('gandex_min_duration') || '90', 10);
+    let analytics = JSON.parse(localStorage.getItem('gandex_analytics') || '{"plays":{},"searches":{},"activities":[]}');
+    let isAdminLoggedIn = localStorage.getItem('gandex_admin_auth') === '1';
 
     let ytPlayer = null;
     let ytReady = false;
     let deferredPrompt = null;
     let audioCtx = null;
 
-    function getChannel(id) {
-      return DEMO_CHANNELS.find(c => c.id === id) || DEMO_CHANNELS[0];
+    // Load saved custom channels/tracks if available
+    const savedChannels = JSON.parse(localStorage.getItem('gandex_channels') || 'null');
+    if (Array.isArray(savedChannels) && savedChannels.length > 0) {
+      DEMO_CHANNELS.length = 0;
+      savedChannels.forEach(c => DEMO_CHANNELS.push(c));
+    }
+    const savedTracks = JSON.parse(localStorage.getItem('gandex_tracks') || 'null');
+    if (Array.isArray(savedTracks) && savedTracks.length > 0) {
+      tracks = savedTracks;
+    }
+
+    function persistAnalytics() {
+      localStorage.setItem('gandex_analytics', JSON.stringify(analytics));
+    }
+    function recordPlayAnalytics(track) {
+      if (!track) return;
+      analytics.plays[track.id] = (analytics.plays[track.id] || 0) + 1;
+      analytics.activities.unshift({ type: 'play', text: `Memutar "${track.title}"`, time: new Date().toLocaleTimeString('id-ID') });
+      analytics.activities = analytics.activities.slice(0, 30);
+      persistAnalytics();
+    }
+    function recordSearchAnalytics(query) {
+      const q = (query || '').trim().toLowerCase();
+      if (q.length < 2) return;
+      analytics.searches[q] = (analytics.searches[q] || 0) + 1;
+      analytics.activities.unshift({ type: 'search', text: `Mencari "${q}"`, time: new Date().toLocaleTimeString('id-ID') });
+      analytics.activities = analytics.activities.slice(0, 30);
+      persistAnalytics();
+    }
+
+    function openAdminAccess() {
+      if (isAdminLoggedIn) {
+        switchView('admin');
+        switchAdminTab('analytics');
+      } else {
+        document.getElementById('admin-password-input').value = '';
+        document.getElementById('admin-login-error').classList.add('hidden');
+        document.getElementById('admin-login-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+      }
+    }
+    function toggleAdminPasswordVisibility() {
+      const inp = document.getElementById('admin-password-input');
+      const eye = document.getElementById('admin-pw-eye');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        eye.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        inp.type = 'password';
+        eye.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById('admin-password-input').value;
+      if (val === 'Gandex123') {
+        isAdminLoggedIn = true;
+        localStorage.setItem('gandex_admin_auth', '1');
+        closeModal('admin-login-modal');
+        showToast('Login Admin berhasil!');
+        switchView('admin');
+        switchAdminTab('analytics');
+      } else {
+        const err = document.getElementById('admin-login-error');
+        err.textContent = 'Password salah. Coba lagi.';
+        err.classList.remove('hidden');
+      }
+    }
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      localStorage.removeItem('gandex_admin_auth');
+      switchView('home');
+      showToast('Logout Admin berhasil.');
+    }
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`admin-tab-${tab}`)?.classList.remove('hidden');
+      document.querySelectorAll('.admin-tab-btn').forEach(b => {
+        const active = b.dataset.admintab === tab;
+        b.classList.toggle('border-brand', active);
+        b.classList.toggle('text-brand', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-slate-500', !active);
+      });
+      document.querySelectorAll('.admin-sidebar-btn').forEach(b => {
+        const active = b.dataset.adminnav === tab;
+        b.classList.toggle('bg-brand/15', active);
+        b.classList.toggle('text-brand', active);
+        b.classList.toggle('text-slate-600', !active);
+        b.classList.toggle('dark:text-slate-300', !active);
+      });
+      if (tab === 'analytics') renderAdminAnalytics();
+      if (tab === 'channels') renderAdminChannels();
+      if (tab === 'tracks') renderAdminTracks();
+      if (tab === 'settings') loadAdminSettingsForm();
+    }
+    function renderAdminAnalytics() {
+      const totalPlays = Object.values(analytics.plays).reduce((a, b) => a + b, 0);
+      const totalSearches = Object.values(analytics.searches).reduce((a, b) => a + b, 0);
+      document.getElementById('kpi-total-plays').textContent = totalPlays;
+      document.getElementById('kpi-total-searches').textContent = totalSearches;
+      document.getElementById('kpi-total-channels').textContent = DEMO_CHANNELS.length;
+      document.getElementById('kpi-total-tracks').textContent = tracks.length;
+
+      const topTracks = Object.entries(analytics.plays).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const maxPlay = topTracks[0]?.[1] || 1;
+      document.getElementById('admin-top-tracks').innerHTML = topTracks.length
+        ? topTracks.map(([id, cnt], i) => {
+            const tr = tracks.find(t => t.id === id) || { title: id, artist: '-' };
+            const pct = Math.max(8, Math.round((cnt / maxPlay) * 100));
+            return `<div><div class="flex justify-between mb-1"><span class="truncate font-semibold">${i + 1}. ${tr.title}</span><span class="text-brand font-bold">${cnt}x</span></div><div class="h-1.5 rounded-full bg-slate-200 dark:bg-navy-800"><div class="h-full rounded-full bg-brand" style="width:${pct}%"></div></div></div>`;
+          }).join('')
+        : '<p class="text-slate-500">Belum ada data pemutaran lagu.</p>';
+
+      const topSearches = Object.entries(analytics.searches).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const maxS = topSearches[0]?.[1] || 1;
+      document.getElementById('admin-top-searches').innerHTML = topSearches.length
+        ? topSearches.map(([kw, cnt], i) => {
+            const pct = Math.max(8, Math.round((cnt / maxS) * 100));
+            return `<div><div class="flex justify-between mb-1"><span class="truncate font-semibold">${i + 1}. "${kw}"</span><span class="text-sky-400 font-bold">${cnt}x</span></div><div class="h-1.5 rounded-full bg-slate-200 dark:bg-navy-800"><div class="h-full rounded-full bg-sky-400" style="width:${pct}%"></div></div></div>`;
+          }).join('')
+        : '<p class="text-slate-500">Belum ada riwayat pencarian.</p>';
+
+      const chTotals = {};
+      Object.entries(analytics.plays).forEach(([id, cnt]) => {
+        const tr = tracks.find(t => t.id === id);
+        const key = tr?.artist || 'Lainnya';
+        chTotals[key] = (chTotals[key] || 0) + cnt;
+      });
+      const topCh = Object.entries(chTotals).sort((a, b) => b[1] - a[1]);
+      document.getElementById('admin-top-channels').innerHTML = topCh.length
+        ? topCh.map(([name, cnt]) => `<div class="flex items-center justify-between py-1 border-b border-slate-100 dark:border-white/5"><span class="font-semibold">${name}</span><span class="px-2 py-0.5 rounded-full bg-brand/15 text-brand font-bold">${cnt} putar</span></div>`).join('')
+        : '<p class="text-slate-500">Belum ada statistik channel.</p>';
+
+      document.getElementById('admin-recent-activity').innerHTML = analytics.activities.length
+        ? analytics.activities.map(a => `<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 dark:border-white/5"><span class="truncate"><i class="fa-solid ${a.type === 'play' ? 'fa-play text-brand' : 'fa-magnifying-glass text-sky-400'} mr-1.5"></i>${a.text}</span><span class="text-[10px] text-slate-400 shrink-0">${a.time}</span></div>`).join('')
+        : '<p class="text-slate-500">Belum ada aktivitas terbaru.</p>';
+    }
+    function resetAnalytics() {
+      analytics = { plays: {}, searches: {}, activities: [] };
+      persistAnalytics();
+      renderAdminAnalytics();
+      showToast('Analitik berhasil direset.');
+    }
+
+    function renderAdminChannels() {
+      document.getElementById('admin-channels-tbody').innerHTML = DEMO_CHANNELS.map(ch => `
+        <tr>
+          <td class="py-2.5 pr-3"><div class="flex items-center gap-2.5"><img src="${ch.avatar}" class="w-8 h-8 rounded-full object-cover shrink-0" /><span class="font-bold truncate">${ch.name}</span></div></td>
+          <td class="py-2.5 pr-3">${ch.genre}</td>
+          <td class="py-2.5 pr-3">${ch.subscribers}</td>
+          <td class="py-2.5 text-right whitespace-nowrap">
+            <button onclick="editAdminChannel('${ch.id}')" class="px-2.5 py-1 rounded-lg bg-brand/15 text-brand hover:bg-brand hover:text-white mr-1">Edit</button>
+            <button onclick="deleteAdminChannel('${ch.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    function saveAdminChannel() {
+      const editId = document.getElementById('adm-ch-edit-id').value;
+      const name = document.getElementById('adm-ch-name').value.trim();
+      const handle = document.getElementById('adm-ch-handle').value.trim();
+      if (!name || !handle) { showToast('Nama & Handle/URL YouTube wajib diisi.'); return; }
+      const chObj = {
+        id: editId || 'ch-' + Date.now(),
+        name,
+        handle,
+        genre: document.getElementById('adm-ch-genre').value,
+        subscribers: document.getElementById('adm-ch-subs').value.trim() || 'Channel Pilihan',
+        url: handle.startsWith('http') ? handle : (handle.startsWith('@') ? `https://www.youtube.com/${handle}` : `https://www.youtube.com/channel/${handle}`),
+        avatar: document.getElementById('adm-ch-avatar').value.trim() || `https://placehold.co/320x320/0284C7/FFFFFF?text=${encodeURIComponent(name.charAt(0))}`,
+        banner: document.getElementById('adm-ch-banner').value.trim() || `https://placehold.co/1200x400/0369A1/E0F2FE?text=${encodeURIComponent(name)}`,
+        desc: document.getElementById('adm-ch-desc').value.trim() || `Koleksi lagu pilihan dari ${name}.`
+      };
+      if (editId) {
+        const idx = DEMO_CHANNELS.findIndex(c => c.id === editId);
+        if (idx >= 0) DEMO_CHANNELS[idx] = chObj;
+      } else {
+        DEMO_CHANNELS.push(chObj);
+      }
+      localStorage.setItem('gandex_channels', JSON.stringify(DEMO_CHANNELS));
+      clearAdminChannelForm(); renderAdminChannels(); renderChannels(); renderSidebarChannels();
+      showToast(editId ? 'Channel diperbarui!' : 'Channel ditambahkan!');
+    }
+    function editAdminChannel(id) {
+      const ch = DEMO_CHANNELS.find(c => c.id === id);
+      if (!ch) return;
+      document.getElementById('admin-ch-form-title').textContent = 'Edit Channel Pilihan';
+      document.getElementById('adm-ch-edit-id').value = ch.id;
+      document.getElementById('adm-ch-name').value = ch.name;
+      document.getElementById('adm-ch-handle').value = ch.handle;
+      document.getElementById('adm-ch-genre').value = ch.genre;
+      document.getElementById('adm-ch-avatar').value = ch.avatar;
+      document.getElementById('adm-ch-banner').value = ch.banner;
+      document.getElementById('adm-ch-subs').value = ch.subscribers;
+      document.getElementById('adm-ch-desc').value = ch.desc;
+    }
+    function deleteAdminChannel(id) {
+      const idx = DEMO_CHANNELS.findIndex(c => c.id === id);
+      if (idx >= 0) DEMO_CHANNELS.splice(idx, 1);
+      localStorage.setItem('gandex_channels', JSON.stringify(DEMO_CHANNELS));
+      renderAdminChannels(); renderChannels(); renderSidebarChannels();
+      showToast('Channel dihapus.');
+    }
+    function clearAdminChannelForm() {
+      document.getElementById('admin-ch-form-title').textContent = 'Tambah Channel Pilihan Baru';
+      ['adm-ch-edit-id','adm-ch-name','adm-ch-handle','adm-ch-avatar','adm-ch-banner','adm-ch-subs','adm-ch-desc'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function renderAdminTracks() {
+      const q = (document.getElementById('adm-tr-search')?.value || '').toLowerCase();
+      const g = document.getElementById('adm-tr-filter-genre')?.value || 'Semua';
+      document.getElementById('adm-min-dur-label').textContent = minTrackDuration;
+      const list = tracks.filter(t => (!q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q)) && (g === 'Semua' || t.genre === g));
+      document.getElementById('admin-tracks-tbody').innerHTML = list.map(t => {
+        const realIdx = tracks.findIndex(x => x.id === t.id);
+        return `
+          <tr>
+            <td class="py-2.5 pr-3"><div class="flex items-center gap-2.5"><img src="${t.cover}" class="w-9 h-9 rounded-lg object-cover shrink-0" /><div class="min-w-0"><p class="font-bold truncate">${t.title}</p><p class="text-[11px] text-slate-500 truncate">${t.artist}</p></div></div></td>
+            <td class="py-2.5 pr-3">${t.genre}</td>
+            <td class="py-2.5 pr-3 tabular-nums">${formatTime(t.duration)}</td>
+            <td class="py-2.5 pr-3 font-bold text-brand">${analytics.plays[t.id] || 0}x</td>
+            <td class="py-2.5 text-right whitespace-nowrap">
+              <button onclick="playTrackByIndex(${realIdx}, true)" class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500 hover:text-white mr-1" title="Putar"><i class="fa-solid fa-play"></i></button>
+              <button onclick="editAdminTrack('${t.id}')" class="px-2.5 py-1 rounded-lg bg-brand/15 text-brand hover:bg-brand hover:text-white mr-1">Edit</button>
+              <button onclick="deleteAdminTrack('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    function saveAdminTrack() {
+      const editId = document.getElementById('adm-tr-edit-id').value;
+      const title = document.getElementById('adm-tr-title').value.trim();
+      const artist = document.getElementById('adm-tr-artist').value.trim();
+      const duration = parseInt(document.getElementById('adm-tr-duration').value || '0', 10);
+      if (!title || !artist) { showToast('Judul & Artis wajib diisi.'); return; }
+      if (duration < minTrackDuration) { showToast(`Ditolak (Filter Shorts): Durasi minimal ${minTrackDuration} detik.`); return; }
+      const rawUrl = document.getElementById('adm-tr-url').value.trim();
+      const videoId = extractYouTubeId(rawUrl) || (rawUrl.length === 11 ? rawUrl : '');
+      const trObj = {
+        id: editId || 't-' + Date.now(),
+        title,
+        artist,
+        channelId: DEMO_CHANNELS.find(c => c.name.toLowerCase() === artist.toLowerCase())?.id || '',
+        channelUrl: rawUrl || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : 'https://www.youtube.com'),
+        genre: document.getElementById('adm-tr-genre').value,
+        mood: 'Terbaru',
+        duration,
+        videoId,
+        cover: document.getElementById('adm-tr-cover').value.trim() || (videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : `https://placehold.co/500x500/0284C7/FFFFFF?text=${encodeURIComponent(title.slice(0,12))}`),
+        lyrics: ['Lagu ditambahkan melalui Panel Admin Gandex.']
+      };
+      if (editId) {
+        const idx = tracks.findIndex(t => t.id === editId);
+        if (idx >= 0) tracks[idx] = trObj;
+      } else {
+        tracks.unshift(trObj);
+      }
+      localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+      clearAdminTrackForm(); renderAdminTracks(); renderQuickPicks(); renderExplore();
+      showToast(editId ? 'Lagu diperbarui!' : 'Lagu ditambahkan!');
+    }
+    function editAdminTrack(id) {
+      const t = tracks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('admin-tr-form-title').textContent = 'Edit Lagu Pilihan';
+      document.getElementById('adm-tr-edit-id').value = t.id;
+      document.getElementById('adm-tr-title').value = t.title;
+      document.getElementById('adm-tr-artist').value = t.artist;
+      document.getElementById('adm-tr-genre').value = t.genre;
+      document.getElementById('adm-tr-url').value = t.videoId || t.channelUrl || '';
+      document.getElementById('adm-tr-duration').value = t.duration;
+      document.getElementById('adm-tr-cover').value = t.cover;
+    }
+    function deleteAdminTrack(id) {
+      tracks = tracks.filter(t => t.id !== id);
+      localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+      renderAdminTracks(); renderQuickPicks(); renderExplore();
+      showToast('Lagu dihapus.');
+    }
+    function clearAdminTrackForm() {
+      document.getElementById('admin-tr-form-title').textContent = 'Tambah Lagu Pilihan Baru';
+      ['adm-tr-edit-id','adm-tr-title','adm-tr-artist','adm-tr-url','adm-tr-cover'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('adm-tr-duration').value = 240;
+    }
+
+    function loadAdminSettingsForm() {
+      document.getElementById('adm-set-mindur').value = minTrackDuration;
+      document.getElementById('adm-set-apikey').value = ytApiKey;
+    }
+    function saveAdminAppSettings() {
+      minTrackDuration = Math.max(60, parseInt(document.getElementById('adm-set-mindur').value || '90', 10));
+      localStorage.setItem('gandex_min_duration', String(minTrackDuration));
+      ytApiKey = document.getElementById('adm-set-apikey').value.trim();
+      localStorage.setItem('gandex_yt_api_key', ytApiKey);
+      document.getElementById('yt-api-key-input').value = ytApiKey;
+      showToast('Pengaturan Admin disimpan!');
+    }
+    function exportAdminBackup() {
+      const payload = { channels: DEMO_CHANNELS, tracks, analytics, minTrackDuration, playlists, likedIds };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `gandex-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('Backup JSON berhasil diunduh.');
+    }
+    function importAdminBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.channels)) {
+            DEMO_CHANNELS.length = 0; data.channels.forEach(c => DEMO_CHANNELS.push(c));
+            localStorage.setItem('gandex_channels', JSON.stringify(DEMO_CHANNELS));
+          }
+          if (Array.isArray(data.tracks)) {
+            tracks = data.tracks; localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+          }
+          if (data.analytics) { analytics = data.analytics; persistAnalytics(); }
+          renderChannels(); renderSidebarChannels(); renderQuickPicks(); renderAdminAnalytics();
+          showToast('Backup JSON berhasil dipulihkan!');
+        } catch (e) { showToast('File backup JSON tidak valid.'); }
+      };
+      reader.readAsText(file);
+    }
+    function resetAllAppData() {
+      ['gandex_channels','gandex_tracks','gandex_analytics','gandex_min_duration'].forEach(k => localStorage.removeItem(k));
+      location.reload();
     }
 
     // =========================================================================
@@ -1026,6 +1691,12 @@
       document.querySelectorAll('.app-view').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`view-${view}`);
       if (target) target.classList.remove('hidden');
+
+      const isAdmin = view === 'admin';
+      document.getElementById('desktop-public-nav')?.classList.toggle('hidden', isAdmin);
+      document.getElementById('desktop-admin-nav')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('mobile-public-nav')?.classList.toggle('hidden', isAdmin);
+      document.getElementById('mobile-admin-nav')?.classList.toggle('hidden', !isAdmin);
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === view;
@@ -1302,6 +1973,10 @@
             t.genre.toLowerCase().includes(q)
           )
         : tracks;
+      if (q.length >= 2) {
+        clearTimeout(window._gandexSearchLogTimer);
+        window._gandexSearchLogTimer = setTimeout(() => recordSearchAnalytics(q), 800);
+      }
       const container = document.getElementById('search-results');
       container.innerHTML = results.length
         ? renderTrackListHTML(results)
@@ -1326,6 +2001,7 @@
 
       recentIds = [track.id, ...recentIds.filter(id => id !== track.id)].slice(0, 15);
       localStorage.setItem('gandex_recent', JSON.stringify(recentIds));
+      recordPlayAnalytics(track);
 
       loadTrackUI(track);
       isPlaying = true;
