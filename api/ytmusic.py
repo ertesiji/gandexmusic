@@ -1,4 +1,4 @@
-"""
+
 Vercel Serverless Function untuk pencarian musik via YouTube Music.
 Endpoint: /api/ytmusic?q=kata_kunci&limit=16
 Catatan:
@@ -64,14 +64,15 @@ class handler(BaseHTTPRequestHandler):
 
         parsed = urlparse(self.path)
         params = parse_qs(parsed.query)
+        action = (params.get("action") or ["search"])[0].strip().lower()
         query = (params.get("q") or [""])[0].strip()
         try:
             limit = max(1, min(40, int((params.get("limit") or ["16"])[0])))
         except ValueError:
             limit = 16
 
-        if not query:
-            self._send_json(400, {"ok": False, "error": "Parameter 'q' wajib diisi."})
+        if action != "trending" and not query:
+            self._send_json(400, {"ok": False, "error": "Parameter 'q' wajib diisi untuk pencarian."})
             return
 
         try:
@@ -79,8 +80,23 @@ class handler(BaseHTTPRequestHandler):
             auth_json = os.environ.get("YTMUSIC_AUTH_JSON")
             ytm = YTMusic(json.loads(auth_json)) if auth_json else YTMusic()
 
-            raw_results = ytm.search(query, filter="songs", limit=limit)
             tracks = []
+            if action == "trending":
+                # Ambil lagu terbaru & trending Indonesia
+                raw_results = ytm.search("lagu indonesia terbaru trending 2026", filter="songs", limit=limit)
+                for item in raw_results:
+                    formatted = format_track(item)
+                    if formatted:
+                        tracks.append(formatted)
+                self._send_json(200, {
+                    "ok": True,
+                    "action": "trending",
+                    "count": len(tracks),
+                    "tracks": tracks
+                })
+                return
+
+            raw_results = ytm.search(query, filter="songs", limit=limit)
             for item in raw_results:
                 formatted = format_track(item)
                 if formatted:
@@ -88,6 +104,7 @@ class handler(BaseHTTPRequestHandler):
 
             self._send_json(200, {
                 "ok": True,
+                "action": "search",
                 "query": query,
                 "count": len(tracks),
                 "tracks": tracks
