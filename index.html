@@ -540,291 +540,111 @@
 
   <script>
     // =========================================================================
-    // CONSTANTS & DEFAULT DATA
+    // SEARCH (LANGSUNG KE YOUTUBE API + TEMPEL URL + FILTER ANTI-SHORTS)
     // =========================================================================
-    const ADMIN_PASSWORD_HASH = 'Gandex123';
-    const DAILY_SYNC_MS = 24 * 60 * 60 * 1000;
-    const DEFAULT_MIN_DURATION_SEC = 150; // 2 menit 30 detik (anti-Shorts)
+    async function handleGlobalSearch() {
+      const q = document.getElementById('global-search-input').value.trim();
+      if (!q) return;
+      trackAnalyticsSearch(q);
+      switchView('search');
 
-    const DEFAULT_CHANNELS = [
-      {
-        id: 'UCSikx6liDC7T2FiPckvyVyw',
-        handle: '@ShintagisulOfficial',
-        name: 'Shinta Gisul Official',
-        genre: 'Dangdut',
-        subscribers: '1.2M',
-        description: 'Channel resmi lagu-lagu dangdut koplo terbaru dan hits pilihan.',
-        avatar: 'https://placehold.co/160x160/0284C7/FFFFFF?text=SG',
-        banner: 'https://placehold.co/1200x360/0369A1/FFFFFF?text=SHINTA+GISUL+OFFICIAL'
-      },
-      {
-        id: 'DENSKA69_ID',
-        handle: '@DENSKA69',
-        name: 'DENSKA69',
-        genre: 'Ska',
-        subscribers: '18.2K',
-        description: 'Alunan ska penuh energi, hentakan terompet ceria, dan nuansa santai.',
-        avatar: 'https://placehold.co/160x160/0EA5E9/FFFFFF?text=DS',
-        banner: 'https://placehold.co/1200x360/0284C7/FFFFFF?text=DENSKA69+SKA+INDONESIA'
-      },
-      {
-        id: 'LAMBEDOWER_ID',
-        handle: '@lambedowerremix',
-        name: 'Lambe Dower Remix',
-        genre: 'Remix & DJ',
-        subscribers: '25.8K',
-        description: 'Kumpulan remix full bass mantap, DJ party nonstop, dan audio jernih.',
-        avatar: 'https://placehold.co/160x160/0F172A/38BDF8?text=LD',
-        banner: 'https://placehold.co/1200x360/0F172A/38BDF8?text=LAMBE+DOWER+REMIX'
-      },
-      {
-        id: 'ROCKERSENJA_ID',
-        handle: '@Rockersenja',
-        name: 'Rockersenja',
-        genre: 'Indie & Rock',
-        subscribers: '9.6K',
-        description: 'Nuansa senja dengan distorsi gitar hangat, lirik puitis, dan musik indie.',
-        avatar: 'https://placehold.co/160x160/1E293B/F97316?text=RS',
-        banner: 'https://placehold.co/1200x360/0B1220/38BDF8?text=ROCKERSENJA+INDIE+%26+ROCK'
-      }
-    ];
+      const summaryEl = document.getElementById('search-summary');
+      const resultsEl = document.getElementById('search-results');
 
-    const DEFAULT_TRACKS = [
-      { id: 't1', ytId: 'jfKfPfyJRdk', title: 'Lofi Beats Chill Study', channelId: 'ROCKERSENJA_ID', artist: 'Rockersenja', genre: 'Pop & Santai', duration: '04:12', durationSec: 252, cover: 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg' },
-      { id: 't2', ytId: '5qap5aO4i9A', title: 'Senja Biru Akustik Session', channelId: 'ROCKERSENJA_ID', artist: 'Rockersenja', genre: 'Indie & Rock', duration: '03:58', durationSec: 238, cover: 'https://i.ytimg.com/vi/5qap5aO4i9A/hqdefault.jpg' },
-      { id: 't3', ytId: 'DWcJFNfaw9c', title: 'Koplo Malam Penuh Bintang', channelId: 'UCSikx6liDC7T2FiPckvyVyw', artist: 'Shinta Gisul Official', genre: 'Dangdut', duration: '04:45', durationSec: 285, cover: 'https://i.ytimg.com/vi/DWcJFNfaw9c/hqdefault.jpg' },
-      { id: 't4', ytId: 'lTRiuFIWV54', title: 'Ska Terompet Ceria', channelId: 'DENSKA69_ID', artist: 'DENSKA69', genre: 'Ska', duration: '03:40', durationSec: 220, cover: 'https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault.jpg' },
-      { id: 't5', ytId: '7NOSDKb0HlU', title: 'Full Bass Party Mix', channelId: 'LAMBEDOWER_ID', artist: 'Lambe Dower Remix', genre: 'Remix & DJ', duration: '05:10', durationSec: 310, cover: 'https://i.ytimg.com/vi/7NOSDKb0HlU/hqdefault.jpg' },
-      { id: 't6', ytId: '4xDzrJKXOOY', title: 'Synthwave Night Drive', channelId: 'LAMBEDOWER_ID', artist: 'Lambe Dower Remix', genre: 'Remix & DJ', duration: '04:32', durationSec: 272, cover: 'https://i.ytimg.com/vi/4xDzrJKXOOY/hqdefault.jpg' }
-    ];
-
-    const CATEGORIES = ['Semua', 'Dangdut', 'Ska', 'Remix & DJ', 'Indie & Rock', 'Pop & Santai'];
-
-    // =========================================================================
-    // STATE
-    // =========================================================================
-    let DEMO_CHANNELS = JSON.parse(localStorage.getItem('gandex_channels') || 'null') || [...DEFAULT_CHANNELS];
-    let tracks = JSON.parse(localStorage.getItem('gandex_tracks') || 'null') || [...DEFAULT_TRACKS];
-    let likedIds = JSON.parse(localStorage.getItem('gandex_likes') || '[]');
-    let analytics = JSON.parse(localStorage.getItem('gandex_analytics') || '{"plays":{},"searches":{},"totalPlays":0,"totalSearches":0}');
-    let ytApiKey = localStorage.getItem('gandex_yt_api_key') || '';
-    let isAdminLoggedIn = sessionStorage.getItem('gandex_admin_ok') === '1';
-
-    let currentView = 'home';
-    let currentCategory = 'Semua';
-    let currentIndex = 0;
-    let isPlaying = false;
-    let playerMode = 'audio';
-
-    // =========================================================================
-    // ANTI-SHORTS & DURATION HELPERS
-    // =========================================================================
-    function getMinDurationSec() {
-      const saved = parseInt(localStorage.getItem('gandex_min_duration') || String(DEFAULT_MIN_DURATION_SEC), 10);
-      return Number.isFinite(saved) && saved >= 90 ? saved : DEFAULT_MIN_DURATION_SEC;
-    }
-
-    function parseDurationToSec(val) {
-      if (typeof val === 'number') return val;
-      if (!val || typeof val !== 'string') return 0;
-      if (val.startsWith('PT')) {
-        const m = val.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-        if (!m) return 0;
-        return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2] || '0', 10) * 60) + parseInt(m[3] || '0', 10);
-      }
-      const parts = val.split(':').map(n => parseInt(n, 10));
-      if (parts.some(isNaN)) return 0;
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      return 0;
-    }
-
-    function formatSecToDuration(sec) {
-      const s = Math.max(0, Math.floor(sec || 0));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const r = s % 60;
-      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-    }
-
-    function isShortTrack(t) {
-      if (!t) return true;
-      const text = `${t.title || ''} ${t.description || ''} ${t.url || ''}`.toLowerCase();
-      if (
-        text.includes('#shorts') ||
-        text.includes('#short') ||
-        text.includes('/shorts/') ||
-        text.includes('youtube shorts') ||
-        text.includes('video pendek')
-      ) {
-        return true;
-      }
-      const sec = t.durationSec || parseDurationToSec(t.duration);
-      if (sec > 0 && sec < getMinDurationSec()) {
-        return true;
-      }
-      return false;
-    }
-
-    function filterLongTracksOnly(list) {
-      if (!Array.isArray(list)) return [];
-      return list.filter(t => !isShortTrack(t));
-    }
-
-    function shuffleArray(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function getChannel(channelId) {
-      return DEMO_CHANNELS.find(c => c.id === channelId) || DEMO_CHANNELS[0];
-    }
-
-    function safeLoadTrack(index = 0) {
-      tracks = filterLongTracksOnly(tracks);
-      if (tracks.length === 0) return;
-      currentIndex = ((index % tracks.length) + tracks.length) % tracks.length;
-      const candidate = tracks[currentIndex];
-      if (!candidate || isShortTrack(candidate)) {
-        tracks.splice(currentIndex, 1);
-        localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
-        if (tracks.length > 0) safeLoadTrack(0);
-        return;
-      }
-      loadTrackUI(candidate);
-    }
-
-    // =========================================================================
-    // DAILY CACHE SYNC (HEMAT KUOTA API)
-    // =========================================================================
-    function shouldAutoSyncDaily() {
-      const lastSync = parseInt(localStorage.getItem('gandex_last_sync') || '0', 10);
-      return !lastSync || (Date.now() - lastSync) >= DAILY_SYNC_MS;
-    }
-
-    function updateSyncCacheBadge() {
-      const badge = document.getElementById('sync-cache-badge');
-      if (!badge) return;
-      const lastSync = parseInt(localStorage.getItem('gandex_last_sync') || '0', 10);
-      if (!lastSync) {
-        badge.innerHTML = '<i class="fa-solid fa-leaf text-emerald-500"></i> Mode Hemat Kuota API aktif • Sinkronisasi otomatis setiap 24 jam';
-        return;
-      }
-      const dateStr = new Date(lastSync).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-      badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i> Terupdate ${dateStr} • Cache harian hemat kuota API aktif`;
-    }
-
-    function setApiStatus(type, html) {
-      const box = document.getElementById('api-status-box');
-      if (!box) return;
-      const cls = type === 'success' ? 'text-emerald-600 dark:text-emerald-400' : type === 'error' ? 'text-rose-500' : 'text-brand';
-      box.className = `mt-2 text-xs font-medium ${cls}`;
-      box.innerHTML = html;
-    }
-
-    async function syncYouTubeChannels(showFeedback = true) {
-      const key = (document.getElementById('yt-api-key-input')?.value || ytApiKey || '').trim();
-      if (!key) {
-        if (showFeedback) setApiStatus('error', '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Masukkan YouTube Data API v3 Key terlebih dahulu.');
-        if (showFeedback) showToast('Masukkan YouTube API Key di Pengaturan Admin.');
+      // 1. Cek apakah user menempel URL YouTube atau ID video 11 karakter
+      const urlMatch = q.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      if (urlMatch || /^[A-Za-z0-9_-]{11}$/.test(q)) {
+        const ytId = urlMatch ? urlMatch[1] : q;
+        const directTrack = {
+          id: `url_${ytId}`,
+          ytId,
+          title: `Video YouTube (${ytId})`,
+          artist: 'YouTube Direct',
+          genre: 'Pop & Santai',
+          duration: '--:--',
+          durationSec: 240,
+          cover: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+        };
+        if (!tracks.some(t => t.ytId === ytId)) {
+          tracks.unshift(directTrack);
+        }
+        const idx = tracks.findIndex(t => t.ytId === ytId);
+        summaryEl.textContent = 'Memutar langsung dari tautan YouTube.';
+        resultsEl.innerHTML = trackRowHtml(tracks[idx]);
+        playTrackByIndex(idx);
         return;
       }
 
-      ytApiKey = key;
-      localStorage.setItem('gandex_yt_api_key', ytApiKey);
-      setApiStatus('info', '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengambil data channel & video panjang terbaru...');
+      // 2. Cari di katalog lokal dulu
+      const lower = q.toLowerCase();
+      const localMatches = tracks.filter(t =>
+        (t.title || '').toLowerCase().includes(lower) ||
+        (t.artist || '').toLowerCase().includes(lower) ||
+        (t.genre || '').toLowerCase().includes(lower)
+      );
 
-      let syncedCount = 0;
-      const newTracks = [];
-      const errors = [];
+      // Jika belum ada API Key, tampilkan hasil lokal
+      if (!ytApiKey) {
+        summaryEl.textContent = `Ditemukan ${localMatches.length} lagu lokal untuk "${q}". (Isi YouTube API Key di Pengaturan Admin untuk mencari semua lagu di YouTube)`;
+        resultsEl.innerHTML = localMatches.length
+          ? localMatches.map(trackRowHtml).join('')
+          : '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Tidak ada hasil lokal. Masukkan YouTube API Key di ikon Perisai (Admin) agar bisa mencari semua lagu di YouTube.</div>';
+        return;
+      }
 
-      for (const ch of DEMO_CHANNELS) {
-        try {
-          const isUcId = ch.id && ch.id.startsWith('UC');
-          const queryParam = isUcId
-            ? `id=${encodeURIComponent(ch.id)}`
-            : `forHandle=${encodeURIComponent((ch.handle || ch.name).replace('@', ''))}`;
-          const chRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,brandingSettings,statistics,contentDetails&${queryParam}&key=${encodeURIComponent(ytApiKey)}`);
-          const chData = await chRes.json();
-          if (chData.error) throw new Error(chData.error.message || 'API Error');
-          const item = chData.items?.[0];
-          if (!item) continue;
+      // 3. Pencarian Live ke seluruh YouTube (Musik + Anti-Shorts)
+      summaryEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-brand mr-1"></i> Mencari "${q}" di YouTube...`;
+      resultsEl.innerHTML = '';
 
-          ch.name = item.snippet?.title || ch.name;
-          ch.description = item.snippet?.description || ch.description;
-          ch.avatar = item.snippet?.thumbnails?.high?.url || item.snippet?.thumbnails?.default?.url || ch.avatar;
-          ch.banner = item.brandingSettings?.image?.bannerExternalUrl || ch.banner;
-          const subs = parseInt(item.statistics?.subscriberCount || '0', 10);
-          ch.subscribers = subs >= 1000000 ? `${(subs / 1000000).toFixed(1)}M` : subs >= 1000 ? `${(subs / 1000).toFixed(1)}K` : String(subs);
+      try {
+        const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=15&q=${encodeURIComponent(q + ' lagu')}&key=${encodeURIComponent(ytApiKey)}`;
+        const sRes = await fetch(searchUrl);
+        const sData = await sRes.json();
+        if (sData.error) throw new Error(sData.error.message || 'Gagal mencari di YouTube API');
 
-          const uploadsId = item.contentDetails?.relatedPlaylists?.uploads;
-          if (uploadsId) {
-            const plRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=15&playlistId=${encodeURIComponent(uploadsId)}&key=${encodeURIComponent(ytApiKey)}`);
-            const plData = await plRes.json();
-            const vidIds = (plData.items || []).map(v => v.contentDetails?.videoId).filter(Boolean);
-            if (vidIds.length > 0) {
-              const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${encodeURIComponent(vidIds.join(','))}&key=${encodeURIComponent(ytApiKey)}`);
-              const vData = await vRes.json();
-              for (const v of (vData.items || [])) {
-                const durSec = parseDurationToSec(v.contentDetails?.duration || '');
-                const candidate = {
-                  id: `yt_${v.id}`,
-                  ytId: v.id,
-                  title: v.snippet?.title || 'Tanpa Judul',
-                  description: v.snippet?.description || '',
-                  channelId: ch.id,
-                  artist: ch.name,
-                  genre: ch.genre || 'Pop & Santai',
-                  durationSec: durSec,
-                  duration: formatSecToDuration(durSec),
-                  cover: v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`
-                };
-                if (!isShortTrack(candidate)) newTracks.push(candidate);
+        const vidIds = (sData.items || []).map(it => it.id?.videoId).filter(Boolean);
+        let ytResults = [];
+
+        if (vidIds.length > 0) {
+          const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${encodeURIComponent(vidIds.join(','))}&key=${encodeURIComponent(ytApiKey)}`);
+          const vData = await vRes.json();
+          for (const v of (vData.items || [])) {
+            const durSec = parseDurationToSec(v.contentDetails?.duration || '');
+            const candidate = {
+              id: `srch_${v.id}`,
+              ytId: v.id,
+              title: v.snippet?.title || 'Tanpa Judul',
+              description: v.snippet?.description || '',
+              channelId: v.snippet?.channelId || '',
+              artist: v.snippet?.channelTitle || 'YouTube Music',
+              genre: 'Pencarian YouTube',
+              durationSec: durSec,
+              duration: formatSecToDuration(durSec),
+              cover: v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`
+            };
+            if (!isShortTrack(candidate)) {
+              ytResults.push(candidate);
+              if (!tracks.some(t => t.ytId === candidate.ytId)) {
+                tracks.push(candidate);
               }
             }
           }
-          syncedCount++;
-        } catch (err) {
-          errors.push(`${ch.name}: ${err.message}`);
         }
-      }
 
-      if (newTracks.length > 0) {
-        tracks = shuffleArray(filterLongTracksOnly(newTracks));
-        currentIndex = 0;
-        localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
-        if (tracks[0]) safeLoadTrack(0);
-      }
+        const combined = [...localMatches];
+        for (const r of ytResults) {
+          if (!combined.some(x => x.ytId === r.ytId)) combined.push(r);
+        }
 
-      if (syncedCount > 0) {
-        localStorage.setItem('gandex_channels', JSON.stringify(DEMO_CHANNELS));
-        localStorage.setItem('gandex_last_sync', String(Date.now()));
-        updateSyncCacheBadge();
-      }
-
-      renderChannels();
-      renderSidebarChannels();
-      renderQuickPicks();
-      renderMixes();
-      renderExplore();
-      if (currentView === 'channel') {
-        const currentCh = tracks[currentIndex]?.channelId || DEMO_CHANNELS[0].id;
-        openChannelView(currentCh);
-      }
-
-      if (syncedCount > 0 && errors.length === 0) {
-        setApiStatus('success', `<i class="fa-solid fa-circle-check mr-1"></i> Berhasil! ${syncedCount}/${DEMO_CHANNELS.length} channel & ${tracks.length} lagu panjang disimpan ke cache harian.`);
-        if (showFeedback) showToast(`Sinkronisasi sukses: ${tracks.length} lagu panjang.`);
-      } else if (syncedCount > 0) {
-        setApiStatus('error', `<i class="fa-solid fa-circle-exclamation mr-1"></i> Sebagian berhasil (${syncedCount}/${DEMO_CHANNELS.length}). ${errors.join(' | ')}`);
-      } else {
-        setApiStatus('error', `<i class="fa-solid fa-circle-xmark mr-1"></i> Gagal sinkronisasi: ${errors.join(' | ')}`);
-        if (showFeedback) showToast('Gagal memuat YouTube API. Cek pesan error di Pengaturan.');
+        summaryEl.textContent = `Ditemukan ${combined.length} lagu panjang untuk "${q}" (YouTube + Koleksi).`;
+        resultsEl.innerHTML = combined.length
+          ? combined.map(trackRowHtml).join('')
+          : '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Tidak ada lagu panjang yang cocok ditemukan.</div>';
+      } catch (err) {
+        summaryEl.textContent = `Gagal mencari di YouTube: ${err.message}. Menampilkan ${localMatches.length} hasil lokal.`;
+        resultsEl.innerHTML = localMatches.length
+          ? localMatches.map(trackRowHtml).join('')
+          : '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Tidak ada hasil lokal yang cocok.</div>';
       }
     }
 
@@ -986,42 +806,42 @@
                   </h2>
                   <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${ch.handle} • ${ch.subscribers} Sub • ${chTracks.length} lagu panjang • ${ch.genre}</p>
                 </div>
-              </div>
-              <button onclick="playChannelTracks('${ch.id}')" class="px-5 py-2.5 rounded-full bg-brand text-white text-sm font-bold shadow-blue-glow-sm hover:bg-brand-dark transition shrink-0">
-                <i class="fa-solid fa-play mr-1"></i> Putar Semua
-              </button>
-            </div>
-            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${ch.description}</p>
-          </div>
-        </div>
-      `;
-      document.getElementById('channel-detail-tracks').innerHTML = chTracks.length
-        ? chTracks.map(trackRowHtml).join('')
-        : '<p class="text-sm text-slate-500">Belum ada lagu panjang untuk channel ini.</p>';
-      switchView('channel');
-    }
+      if (newTracks.length > 0) {
+        // Tambahkan juga lagu musik populer dari luar channel pilihan (hemat kuota 1x sehari)
+        try {
+          const discRes = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=10&q=${encodeURIComponent('lagu indonesia terbaru hits official')}&key=${encodeURIComponent(ytApiKey)}`);
+          const discData = await discRes.json();
+          const discIds = (discData.items || []).map(it => it.id?.videoId).filter(Boolean);
+          if (discIds.length > 0) {
+            const dvRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${encodeURIComponent(discIds.join(','))}&key=${encodeURIComponent(ytApiKey)}`);
+            const dvData = await dvRes.json();
+            for (const v of (dvData.items || [])) {
+              const durSec = parseDurationToSec(v.contentDetails?.duration || '');
+              const candidate = {
+                id: `disc_${v.id}`,
+                ytId: v.id,
+                title: v.snippet?.title || 'Tanpa Judul',
+                description: v.snippet?.description || '',
+                channelId: v.snippet?.channelId || '',
+                artist: v.snippet?.channelTitle || 'Musik Populer',
+                genre: 'Pop & Santai',
+                durationSec: durSec,
+                duration: formatSecToDuration(durSec),
+                cover: v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`
+              };
+              if (!isShortTrack(candidate) && !newTracks.some(x => x.ytId === candidate.ytId)) {
+                newTracks.push(candidate);
+              }
+            }
+          }
+        } catch (e) {
+          // Abaikan error discovery agar sinkronisasi channel tetap berhasil
+        }
 
-    // =========================================================================
-    // NAVIGATION & SIDEBAR SWITCHING (PUBLIC <-> ADMIN)
-    // =========================================================================
-    function switchView(view) {
-      currentView = view;
-      ['home', 'explore', 'library', 'search', 'channel', 'admin'].forEach(v => {
-        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
-      });
-
-      const isAdminView = view === 'admin';
-      document.getElementById('public-sidebar-nav').classList.toggle('hidden', isAdminView);
-      document.getElementById('admin-sidebar-nav').classList.toggle('hidden', !isAdminView);
-      document.getElementById('admin-sidebar-nav').classList.toggle('flex', isAdminView);
-      document.getElementById('mobile-public-nav').classList.toggle('hidden', isAdminView);
-      document.getElementById('mobile-admin-nav').classList.toggle('hidden', !isAdminView);
-
-      if (!isAdminView) {
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-          const active = btn.dataset.nav === view;
-          btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'text-brand bg-brand/10' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'}`;
-        });
+        tracks = shuffleArray(filterLongTracksOnly(newTracks));
+        currentIndex = 0;
+        localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+        if (tracks[0]) safeLoadTrack(0);
       }
       if (view === 'library') updateLibraryStats();
       window.scrollTo({ top: 0, behavior: 'smooth' });
