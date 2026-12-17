@@ -250,13 +250,17 @@
             <div id="shelf-music-videos" class="flex gap-3 overflow-x-auto no-scrollbar pb-1 scroll-smooth"></div>
           </div>
 
-          <!-- Lagu trending untuk kamu (3-Column Compact List Grid) -->
+          <!-- Lagu trending untuk kamu (32-item Horizontal Scrollable Grid Carousel) -->
           <div>
             <div class="flex items-center justify-between gap-2 mb-2.5">
               <h2 class="text-base sm:text-lg font-bold tracking-tight">Lagu trending untuk kamu</h2>
-              <button onclick="shuffleAndPlay()" class="px-3 py-1 rounded-full text-[11px] font-semibold border border-slate-300 dark:border-white/20 hover:bg-brand hover:text-white hover:border-brand transition">Putar semua</button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="shuffleAndPlay()" class="px-3 py-1 rounded-full text-[11px] font-semibold border border-slate-300 dark:border-white/20 hover:bg-brand hover:text-white hover:border-brand transition">Putar semua</button>
+                <button onclick="scrollShelf('shelf-trending-list', -1)" class="w-7 h-7 rounded-full border border-slate-300 dark:border-white/20 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center transition"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+                <button onclick="scrollShelf('shelf-trending-list', 1)" class="w-7 h-7 rounded-full border border-slate-300 dark:border-white/20 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center transition"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+              </div>
             </div>
-            <div id="shelf-trending-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-2"></div>
+            <div id="shelf-trending-list" class="grid grid-rows-4 grid-flow-col auto-cols-[290px] sm:auto-cols-[320px] gap-2.5 overflow-x-auto no-scrollbar pb-2 scroll-smooth"></div>
           </div>
 
           <!-- Mix & Playlist Populer -->
@@ -309,20 +313,28 @@
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ragam Musik Indonesia</p>
                 <h2 class="text-base sm:text-lg font-bold tracking-tight">Rayuan Musik Nusantara</h2>
               </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="scrollShelf('shelf-nusantara', -1)" class="w-7 h-7 rounded-full border border-slate-300 dark:border-white/20 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center transition"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+                <button onclick="scrollShelf('shelf-nusantara', 1)" class="w-7 h-7 rounded-full border border-slate-300 dark:border-white/20 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center transition"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+              </div>
             </div>
             <div id="shelf-nusantara" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
           </div>
 
-          <!-- Rekomendasi Harian Anda -->
+          <!-- Rekomendasi Harian Anda (32-item Horizontal Scrollable Grid Carousel) -->
           <div>
-            <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
               <h2 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                 <span class="w-1 h-4 rounded-full bg-brand"></span>
                 <span id="quick-picks-title">Rekomendasi harian Anda</span>
               </h2>
-              <span id="tracks-count-badge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400"></span>
+              <div class="flex items-center gap-1.5">
+                <span id="tracks-count-badge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1"></span>
+                <button onclick="scrollShelf('quick-picks', -1)" class="w-7 h-7 rounded-full border border-slate-300 dark:border-white/20 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center transition"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+                <button onclick="scrollShelf('quick-picks', 1)" class="w-7 h-7 rounded-full border border-slate-300 dark:border-white/20 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center transition"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+              </div>
             </div>
-            <div id="quick-picks" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2"></div>
+            <div id="quick-picks" class="grid grid-rows-4 grid-flow-col auto-cols-[290px] sm:auto-cols-[320px] gap-2.5 overflow-x-auto no-scrollbar pb-2 scroll-smooth"></div>
           </div>
         </section>
 
@@ -861,41 +873,57 @@
       const el = document.getElementById('recommended-mixes');
       if (!el) return;
       const mixes = [
-        { title: 'Dangdut Koplo Hits', sub: 'Koleksi pilihan terbaik', genre: 'Dangdut', grad: 'from-sky-500 to-blue-700' },
-        { title: 'Mix Ska Santai', sub: 'Energi terompet ceria', genre: 'Ska', grad: 'from-cyan-500 to-sky-700' },
-        { title: 'DJ Party Remix', sub: 'Full bass nonstop', genre: 'Remix', grad: 'from-slate-800 to-sky-800' },
-        { title: 'Indie Rock Energy', sub: 'Distorsi hangat senja', genre: 'Indie', grad: 'from-indigo-600 to-blue-800' }
+        { title: 'Dangdut Koplo Hits', sub: 'Koleksi pilihan terbaik', genre: 'Dangdut', grad: 'from-sky-500/80 to-blue-900/90', img: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg' },
+        { title: 'Mix Ska Santai', sub: 'Energi terompet ceria', genre: 'Ska', grad: 'from-cyan-500/80 to-sky-900/90', img: 'https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg' },
+        { title: 'DJ Party Remix', sub: 'Full bass nonstop', genre: 'Remix & DJ', grad: 'from-slate-800/80 to-sky-900/90', img: 'https://i.ytimg.com/vi/RgKAFK5djSk/hqdefault.jpg' },
+        { title: 'Indie Rock Energy', sub: 'Distorsi hangat senja', genre: 'Indie & Rock', grad: 'from-indigo-600/80 to-blue-950/90', img: 'https://i.ytimg.com/vi/OPf0YbXqDm0/hqdefault.jpg' }
       ];
-      el.innerHTML = mixes.map(m => `
-        <div onclick="filterAndScroll('${m.genre === 'Remix' ? 'Remix & DJ' : m.genre === 'Indie' ? 'Indie & Rock' : m.genre}')" class="cursor-pointer rounded-2xl p-4 h-28 bg-gradient-to-br ${m.grad} text-white flex flex-col justify-between shadow-sm hover:scale-[1.02] transition">
-          <span class="self-start px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">${m.genre}</span>
-          <div>
-            <p class="font-extrabold text-sm truncate">${m.title}</p>
-            <p class="text-[11px] text-white/80 truncate">${m.sub}</p>
+      el.innerHTML = mixes.map(m => {
+        const matchTrack = filterLongTracksOnly(tracks).find(t => (t.genre || '').toLowerCase().includes(m.genre.toLowerCase()));
+        const thumb = matchTrack?.cover || m.img;
+        return `
+          <div onclick="filterAndScroll('${m.genre}')" class="relative cursor-pointer rounded-2xl p-4 h-32 text-white flex flex-col justify-between shadow-sm hover:scale-[1.02] transition overflow-hidden group">
+            <img src="${thumb}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-br ${m.grad}"></div>
+            <span class="relative z-10 self-start px-2 py-0.5 rounded-full bg-white/25 backdrop-blur-sm text-[10px] font-bold">${m.genre}</span>
+            <div class="relative z-10 flex items-end justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-extrabold text-sm truncate">${m.title}</p>
+                <p class="text-[11px] text-white/85 truncate">${m.sub}</p>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-white text-brand flex items-center justify-center shrink-0 shadow group-hover:scale-110 transition">
+                <i class="fa-solid fa-play text-xs ml-0.5"></i>
+              </span>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderNusantaraShelf() {
       const el = document.getElementById('shelf-nusantara');
       if (!el) return;
       const regions = [
-        { name: 'Ranah Minang', q: 'lagu minang terbaru', grad: 'from-amber-500 to-orange-700' },
-        { name: 'Top Sunda', q: 'lagu sunda populer', grad: 'from-emerald-500 to-teal-700' },
-        { name: 'Timur Hip Hop', q: 'hip hop timur indonesia', grad: 'from-sky-500 to-indigo-700' },
-        { name: 'Dangdut Nusantara', q: 'dangdut koplo terbaru', grad: 'from-pink-500 to-rose-700' },
-        { name: 'Ambon Manise', q: 'lagu ambon populer', grad: 'from-cyan-500 to-blue-700' },
-        { name: 'Lagu Batak', q: 'lagu batak populer', grad: 'from-violet-500 to-purple-800' }
+        { name: 'Ranah Minang', q: 'lagu minang terbaru', grad: 'from-amber-600/75 to-orange-950/90', img: 'https://i.ytimg.com/vi/3JZ_D3ELwOQ/hqdefault.jpg' },
+        { name: 'Top Sunda', q: 'lagu sunda populer', grad: 'from-emerald-600/75 to-teal-950/90', img: 'https://i.ytimg.com/vi/fRh_vgS2dFE/hqdefault.jpg' },
+        { name: 'Timur Hip Hop', q: 'hip hop timur indonesia', grad: 'from-sky-600/75 to-indigo-950/90', img: 'https://i.ytimg.com/vi/RgKAFK5djSk/hqdefault.jpg' },
+        { name: 'Dangdut Nusantara', q: 'dangdut koplo terbaru', grad: 'from-pink-600/75 to-rose-950/90', img: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg' },
+        { name: 'Ambon Manise', q: 'lagu ambon populer', grad: 'from-cyan-600/75 to-blue-950/90', img: 'https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg' },
+        { name: 'Lagu Batak', q: 'lagu batak populer', grad: 'from-violet-600/75 to-purple-950/90', img: 'https://i.ytimg.com/vi/OPf0YbXqDm0/hqdefault.jpg' }
       ];
       el.innerHTML = regions.map(r => `
-        <div onclick="document.getElementById('global-search-input').value='${r.q}'; handleGlobalSearch()" class="cursor-pointer rounded-2xl p-3.5 h-24 bg-gradient-to-br ${r.grad} text-white flex items-end font-extrabold text-xs sm:text-sm hover:scale-[1.03] transition shadow-sm">
-          ${r.name}
+        <div onclick="document.getElementById('global-search-input').value='${r.q}'; handleGlobalSearch()" class="relative cursor-pointer rounded-2xl p-3.5 h-28 text-white flex flex-col justify-between hover:scale-[1.03] transition shadow-sm overflow-hidden group">
+          <img src="${r.img}" alt="${r.name}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t ${r.grad}"></div>
+          <span class="relative z-10 self-end w-7 h-7 rounded-full bg-white/25 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+            <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
+          </span>
+          <span class="relative z-10 font-extrabold text-xs sm:text-sm leading-tight drop-shadow">${r.name}</span>
         </div>
       `).join('');
     }
 
-    function handleGlobalSearch() {
+    async function handleGlobalSearch() {
       const q = (document.getElementById('global-search-input')?.value || '').trim();
       if (!q) return;
       if (/\/shorts\//i.test(q)) {
@@ -925,16 +953,60 @@
       }
       trackAnalyticsSearch(q);
       const qLower = q.toLowerCase();
-      const results = filterLongTracksOnly(tracks).filter(t =>
+      let results = filterLongTracksOnly(tracks).filter(t =>
         (t.title || '').toLowerCase().includes(qLower) ||
         (t.artist || '').toLowerCase().includes(qLower) ||
         (t.genre || '').toLowerCase().includes(qLower)
       );
-      document.getElementById('search-summary').textContent = `Menampilkan ${results.length} hasil untuk "${q}"`;
-      document.getElementById('search-results').innerHTML = results.length
-        ? results.map(trackRowHtml).join('')
-        : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Tidak ditemukan hasil lokal. Tempel URL YouTube atau atur API Key di Panel Admin.</div>';
       switchView('search');
+      const summaryEl = document.getElementById('search-summary');
+      const resEl = document.getElementById('search-results');
+      if (summaryEl) summaryEl.textContent = `Mencari "${q}"...`;
+      if (resEl) {
+        resEl.innerHTML = results.length
+          ? results.map(trackRowHtml).join('')
+          : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Mencari di YouTube...</div>';
+      }
+
+      if (ytApiKey) {
+        try {
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=16&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytApiKey)}`;
+          const resp = await fetch(url);
+          const data = await resp.json();
+          if (data.items && data.items.length) {
+            const added = [];
+            data.items.forEach(it => {
+              const ytId = it.id?.videoId;
+              const title = it.snippet?.title || '';
+              if (!ytId || /#shorts|#reels|#tiktok|short video/i.test(title)) return;
+              if (!tracks.some(t => t.ytId === ytId)) {
+                const newTrack = {
+                  ytId,
+                  title,
+                  artist: it.snippet?.channelTitle || 'YouTube',
+                  channelId: it.snippet?.channelId || '',
+                  genre: 'Pop & Santai',
+                  duration: '04:00',
+                  durationSec: 240,
+                  cover: it.snippet?.thumbnails?.high?.url || it.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+                };
+                tracks.push(newTrack);
+                added.push(newTrack);
+              }
+            });
+            results = [...added, ...results];
+          }
+        } catch (err) {
+          console.warn('YouTube search error:', err);
+        }
+      }
+
+      if (summaryEl) summaryEl.textContent = `Menampilkan ${results.length} hasil untuk "${q}"`;
+      if (resEl) {
+        resEl.innerHTML = results.length
+          ? results.map(trackRowHtml).join('')
+          : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Tidak ditemukan hasil. Pastikan API Key YouTube sudah diisi di Panel Admin atau tempel URL YouTube.</div>';
+      }
     }
 
     function renderAdminAnalytics() {
@@ -1134,10 +1206,10 @@
         }).join('');
       }
 
-      // Lagu trending untuk kamu (3-Column Grid)
+      // Lagu trending untuk kamu (32-item Horizontal Grid Carousel)
       const trEl = document.getElementById('shelf-trending-list');
       if (trEl) {
-        trEl.innerHTML = longTracks.slice(0, 9).map(trackRowHtml).join('');
+        trEl.innerHTML = longTracks.slice(0, 32).map(trackRowHtml).join('');
       }
 
       // Rilis baru (Square Carousel)
@@ -1181,7 +1253,7 @@
       }
       if (badge) badge.textContent = `${list.length} Lagu`;
       el.innerHTML = list.length
-        ? list.map(trackRowHtml).join('')
+        ? list.slice(0, 32).map(trackRowHtml).join('')
         : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-xs text-slate-500">Tidak ada lagu pada kategori ini.</div>';
     }
 
