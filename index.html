@@ -2029,6 +2029,21 @@
     // =========================================================================
     // INIT
     // =========================================================================
+    function updateLibraryStats() {
+      const el = document.getElementById('library-stats');
+      if (el) el.textContent = `${likedIds.length} Lagu Disukai`;
+    }
+
+    function loadTrackUI(t) {
+      if (!t) return;
+      const thumb = document.getElementById('player-thumb');
+      const title = document.getElementById('player-title');
+      const artist = document.getElementById('player-artist');
+      if (thumb) thumb.src = t.cover || `https://i.ytimg.com/vi/${t.ytId}/hqdefault.jpg`;
+      if (title) title.textContent = t.title || 'Pilih lagu untuk mulai';
+      if (artist) artist.textContent = t.artist || 'Gandex Music';
+    }
+
     (function init() {
       if (localStorage.getItem('gandex_theme') === 'dark') {
         document.documentElement.classList.add('dark');
@@ -2056,7 +2071,8 @@
       if (savedIcon) applyAppIcon(savedIcon);
       if (tracks.length > 0) safeLoadTrack(0);
 
-      if (shouldAutoSyncDaily()) {
+      // Paksa sinkronisasi otomatis ke /api/youtube saat cache kosong (Incognito/browser baru)
+      if (shouldAutoSyncDaily() || tracks.length <= DEFAULT_TRACKS.length) {
         syncYouTubeChannels(false);
       } else {
         setApiStatus('success', '<i class="fa-solid fa-leaf mr-1"></i> Menggunakan cache harian (hemat kuota API).');
