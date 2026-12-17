@@ -64,6 +64,25 @@
     .eq-bar:nth-child(2) { animation-delay: 0.2s; }
     .eq-bar:nth-child(3) { animation-delay: 0.4s; }
     .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+    /* Desktop Sidebar Collapsed (Icon-only mode) */
+    #sidebar { transition: width 0.2s ease; }
+    #sidebar.sidebar-collapsed { width: 76px; }
+    #sidebar.sidebar-collapsed .sidebar-label,
+    #sidebar.sidebar-collapsed .sidebar-section-title,
+    #sidebar.sidebar-collapsed #brand-text-wrap { display: none; }
+    #sidebar.sidebar-collapsed .nav-btn,
+    #sidebar.sidebar-collapsed .admin-nav-btn,
+    #sidebar.sidebar-collapsed .sidebar-ch-btn,
+    #sidebar.sidebar-collapsed .admin-footer-btn {
+      justify-content: center;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    #sidebar.sidebar-collapsed #sidebar-brand-row {
+      justify-content: center;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
   </style>
 </head>
 <body class="bg-sky-50/70 dark:bg-navy-950 text-slate-900 dark:text-slate-100 antialiased overflow-x-hidden">
@@ -74,8 +93,8 @@
     <!-- Desktop Sidebar -->
     <aside id="sidebar" class="hidden md:flex flex-col w-64 shrink-0 border-r border-slate-200/80 dark:border-white/10 bg-white dark:bg-navy-900 sticky top-0 h-screen z-30">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 px-5 h-16 border-b border-slate-100 dark:border-white/5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-950 flex items-center justify-center shadow-sm">
+      <div id="sidebar-brand-row" class="flex items-center gap-2.5 px-5 h-16 border-b border-slate-100 dark:border-white/5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-950 flex items-center justify-center shadow-sm shrink-0">
           <!-- Logo Kucing Oranye Minimalis -->
           <svg viewBox="0 0 64 64" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 24L18 8L28 19H36L46 8L52 24C54 32 52 46 32 54C12 46 10 32 12 24Z" fill="#F97316"/>
@@ -84,7 +103,7 @@
             <path d="M29 38L32 41L35 38" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <div class="leading-tight">
+        <div id="brand-text-wrap" class="leading-tight">
           <span class="font-extrabold text-xl tracking-tight text-brand-dark dark:text-brand-light" id="brand-name-sidebar">Gandex</span>
           <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Music & Video</span>
         </div>
@@ -93,22 +112,22 @@
       <!-- PUBLIC Sidebar Navigation -->
       <div id="public-sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         <nav class="space-y-1">
-          <button onclick="switchView('home')" data-nav="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-brand bg-brand/10 transition">
-            <i class="fa-solid fa-house w-5 text-center"></i> Beranda
+          <button onclick="switchView('home')" data-nav="home" title="Beranda" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-brand bg-brand/10 transition">
+            <i class="fa-solid fa-house w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Beranda</span>
           </button>
-          <button onclick="switchView('explore')" data-nav="explore" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
-            <i class="fa-solid fa-compass w-5 text-center"></i> Jelajahi
+          <button onclick="switchView('explore')" data-nav="explore" title="Jelajahi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
+            <i class="fa-solid fa-compass w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Jelajahi</span>
           </button>
-          <button onclick="switchView('library')" data-nav="library" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
-            <i class="fa-solid fa-book-bookmark w-5 text-center"></i> Koleksi
+          <button onclick="switchView('library')" data-nav="library" title="Koleksi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
+            <i class="fa-solid fa-book-bookmark w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Koleksi</span>
           </button>
-          <button onclick="switchView('search')" data-nav="search" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
-            <i class="fa-solid fa-magnifying-glass w-5 text-center"></i> Cari
+          <button onclick="switchView('search')" data-nav="search" title="Cari" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
+            <i class="fa-solid fa-magnifying-glass w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Cari</span>
           </button>
         </nav>
 
         <div>
-          <p class="px-3.5 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Channel Pilihan</p>
+          <p class="sidebar-section-title px-3.5 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Channel Pilihan</p>
           <div id="sidebar-channels" class="space-y-1"></div>
         </div>
       </div>
@@ -116,34 +135,34 @@
       <!-- ADMIN Sidebar Navigation (Menggantikan menu publik saat di Dashboard Admin) -->
       <div id="admin-sidebar-nav" class="hidden flex-1 overflow-y-auto px-3 py-4 flex-col justify-between">
         <div>
-          <div class="px-3.5 mb-3 flex items-center gap-2 text-brand font-bold text-xs uppercase tracking-wider">
-            <i class="fa-solid fa-shield-halved"></i> Dashboard Admin
+          <div class="sidebar-section-title px-3.5 mb-3 flex items-center gap-2 text-brand font-bold text-xs uppercase tracking-wider">
+            <i class="fa-solid fa-shield-halved"></i> <span>Dashboard Admin</span>
           </div>
           <nav class="space-y-1">
-            <button onclick="switchAdminTab('analytics')" data-admin-nav="analytics" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-brand text-white shadow-blue-glow-sm transition">
-              <i class="fa-solid fa-chart-line w-5 text-center"></i> Analitik & Statistik
+            <button onclick="switchAdminTab('analytics')" data-admin-nav="analytics" title="Analitik & Statistik" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-brand text-white shadow-blue-glow-sm transition">
+              <i class="fa-solid fa-chart-line w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Analitik & Statistik</span>
             </button>
-            <button onclick="switchAdminTab('channels')" data-admin-nav="channels" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
-              <i class="fa-solid fa-users w-5 text-center"></i> Kelola Channel
+            <button onclick="switchAdminTab('channels')" data-admin-nav="channels" title="Kelola Channel" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
+              <i class="fa-solid fa-users w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Kelola Channel</span>
             </button>
-            <button onclick="switchAdminTab('tracks')" data-admin-nav="tracks" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
-              <i class="fa-solid fa-music w-5 text-center"></i> Kelola Lagu
+            <button onclick="switchAdminTab('tracks')" data-admin-nav="tracks" title="Kelola Lagu" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
+              <i class="fa-solid fa-music w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Kelola Lagu</span>
             </button>
-            <button onclick="switchAdminTab('columns')" data-admin-nav="columns" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
-              <i class="fa-solid fa-table-columns w-5 text-center"></i> Kelola Kolom
+            <button onclick="switchAdminTab('columns')" data-admin-nav="columns" title="Kelola Kolom" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
+              <i class="fa-solid fa-table-columns w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Kelola Kolom</span>
             </button>
-            <button onclick="switchAdminTab('settings')" data-admin-nav="settings" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
-              <i class="fa-solid fa-sliders w-5 text-center"></i> Pengaturan
+            <button onclick="switchAdminTab('settings')" data-admin-nav="settings" title="Pengaturan" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
+              <i class="fa-solid fa-sliders w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Pengaturan</span>
             </button>
           </nav>
         </div>
 
         <div class="space-y-2 pt-4 border-t border-slate-200 dark:border-white/10">
-          <button onclick="switchView('home')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition">
-            <i class="fa-solid fa-arrow-left w-5 text-center"></i> Kembali ke Aplikasi
+          <button onclick="switchView('home')" title="Kembali ke Aplikasi" class="admin-footer-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition">
+            <i class="fa-solid fa-arrow-left w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Kembali ke Aplikasi</span>
           </button>
-          <button onclick="logoutAdmin()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition">
-            <i class="fa-solid fa-right-from-bracket w-5 text-center"></i> Logout Admin
+          <button onclick="logoutAdmin()" title="Logout Admin" class="admin-footer-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition">
+            <i class="fa-solid fa-right-from-bracket w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Logout Admin</span>
           </button>
         </div>
       </div>
@@ -189,7 +208,7 @@
       <!-- Top Header -->
       <header class="sticky top-0 z-20 h-16 glass border-b border-slate-200/80 dark:border-white/10 px-4 sm:px-6 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 max-w-xl">
-          <button onclick="toggleMobileDrawer(true)" class="md:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 flex items-center justify-center shrink-0">
+          <button onclick="toggleSidebar()" title="Sembunyikan / Tampilkan Menu" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-brand/15 hover:text-brand flex items-center justify-center shrink-0 transition">
             <i class="fa-solid fa-bars"></i>
           </button>
           <div class="relative flex-1">
@@ -994,9 +1013,9 @@
       const el = document.getElementById('sidebar-channels');
       if (!el) return;
       el.innerHTML = channels.map(ch => `
-        <button onclick="openChannelView('${ch.id}')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 transition text-left">
+        <button onclick="openChannelView('${ch.id}')" title="${ch.name}" class="sidebar-ch-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 transition text-left">
           <img src="${ch.avatar}" alt="${ch.name}" class="w-6 h-6 rounded-full object-cover shrink-0 bg-slate-800" />
-          <span class="truncate">${ch.name}</span>
+          <span class="sidebar-label truncate">${ch.name}</span>
         </button>
       `).join('');
     }
@@ -1007,17 +1026,15 @@
       if (badge) badge.textContent = `${channels.length} Channel Resmi`;
       if (!el) return;
       el.innerHTML = channels.map(ch => `
-        <div onclick="openChannelView('${ch.id}')" class="cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-white/10 hover:border-brand transition group shadow-sm">
+        <div onclick="openChannelView('${ch.id}')" class="cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-white/10 hover:border-brand transition group shadow-sm flex flex-col">
           <div class="h-16 sm:h-20 relative bg-slate-900 overflow-hidden z-0">
             <img src="${ch.banner}" alt="${ch.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
           </div>
-          <div class="px-3 pb-3 relative z-10">
-            <div class="flex items-end gap-2.5 -mt-6 mb-1.5">
-              <img src="${ch.avatar}" alt="${ch.name}" class="w-12 h-12 rounded-full object-cover border-2 border-white dark:border-navy-900 shadow bg-slate-800 shrink-0" />
-              <div class="min-w-0 pb-0.5">
-                <p class="font-bold text-xs sm:text-sm truncate group-hover:text-brand transition">${ch.name}</p>
-                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${ch.subscribers} Sub • ${ch.genre}</p>
-              </div>
+          <div class="px-3 pb-3 pt-2 relative z-10 flex items-center gap-2.5 bg-white dark:bg-navy-900">
+            <img src="${ch.avatar}" alt="${ch.name}" class="w-11 h-11 rounded-full object-cover border-2 border-white dark:border-navy-900 shadow bg-slate-800 shrink-0 -mt-7" />
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-xs sm:text-sm truncate text-slate-900 dark:text-white group-hover:text-brand transition">${ch.name}</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${ch.subscribers} Sub • ${ch.genre}</p>
             </div>
           </div>
         </div>
@@ -1128,39 +1145,75 @@
           const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=16&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytApiKey)}`;
           const resp = await fetch(url);
           const data = await resp.json();
-          if (data.items && data.items.length) {
-            const added = [];
-            data.items.forEach(it => {
-              const ytId = it.id?.videoId;
-              const title = it.snippet?.title || '';
-              if (!ytId || /#shorts|#reels|#tiktok|short video/i.test(title)) return;
-              if (!tracks.some(t => t.ytId === ytId)) {
-                const newTrack = {
-                  ytId,
-                  title,
-                  artist: it.snippet?.channelTitle || 'YouTube',
-                  channelId: it.snippet?.channelId || '',
-                  genre: 'Pop & Santai',
-                  duration: '04:00',
-                  durationSec: 240,
-                  cover: it.snippet?.thumbnails?.high?.url || it.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
-                };
-                tracks.push(newTrack);
-                added.push(newTrack);
+          if (data.items && Array.isArray(data.items)) {
+            const ytResults = data.items
+              .filter(item => item.id?.videoId && item.snippet)
+              .map(item => ({
+                ytId: item.id.videoId,
+                title: item.snippet.title || 'Tanpa Judul',
+                artist: item.snippet.channelTitle || 'YouTube',
+                channelId: item.snippet.channelId || '',
+                genre: 'Musik',
+                duration: '04:00',
+                durationSec: 240,
+                cover: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${item.id.videoId}/hqdefault.jpg`
+              }))
+              .filter(t => !isShortTrack(t));
+
+            ytResults.forEach(yt => {
+              if (!tracks.some(x => x.ytId === yt.ytId)) {
+                tracks.push(yt);
+                results.push(yt);
               }
             });
-            results = [...added, ...results];
           }
         } catch (err) {
-          console.warn('YouTube search error:', err);
+          console.error('Search error:', err);
         }
       }
 
-      if (summaryEl) summaryEl.textContent = `Menampilkan ${results.length} hasil untuk "${q}"`;
+      if (summaryEl) summaryEl.textContent = `Ditemukan ${results.length} hasil untuk "${q}".`;
       if (resEl) {
         resEl.innerHTML = results.length
           ? results.map(trackRowHtml).join('')
-          : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Tidak ditemukan hasil. Pastikan API Key YouTube sudah diisi di Panel Admin atau tempel URL YouTube.</div>';
+          : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Tidak ada lagu ditemukan untuk kata kunci tersebut.</div>';
+      }
+    }
+
+    function trackAnalyticsPlay(title) {
+      if (!title) return;
+      analytics.plays = analytics.plays || {};
+      analytics.plays[title] = (analytics.plays[title] || 0) + 1;
+      analytics.totalPlays = (analytics.totalPlays || 0) + 1;
+      localStorage.setItem('gandex_analytics', JSON.stringify(analytics));
+    }
+
+    function trackAnalyticsSearch(query) {
+      if (!query) return;
+      const key = query.toLowerCase();
+      analytics.searches = analytics.searches || {};
+      analytics.searches[key] = (analytics.searches[key] || 0) + 1;
+      analytics.totalSearches = (analytics.totalSearches || 0) + 1;
+      localStorage.setItem('gandex_analytics', JSON.stringify(analytics));
+    }
+
+    function resetAnalytics() {
+      analytics = { plays: {}, searches: {}, totalPlays: 0, totalSearches: 0 };
+      localStorage.setItem('gandex_analytics', JSON.stringify(analytics));
+      renderAdminAnalytics();
+      showToast('Data analitik berhasil direset.');
+    }
+
+    function openAdminEntry() {
+      if (isAdminLoggedIn) {
+        switchView('admin');
+        switchAdminTab('analytics');
+      } else {
+        const modal = document.getElementById('admin-login-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
       }
     }
 
@@ -1908,34 +1961,14 @@
       document.getElementById('mobile-drawer').classList.toggle('hidden', !show);
     }
 
-    function trackAnalyticsPlay(title) {
-      analytics.totalPlays = (analytics.totalPlays || 0) + 1;
-      analytics.plays[title] = (analytics.plays[title] || 0) + 1;
-      localStorage.setItem('gandex_analytics', JSON.stringify(analytics));
-    }
-
-    function trackAnalyticsSearch(q) {
-      analytics.totalSearches = (analytics.totalSearches || 0) + 1;
-      const key = q.toLowerCase().trim();
-      analytics.searches[key] = (analytics.searches[key] || 0) + 1;
-      localStorage.setItem('gandex_analytics', JSON.stringify(analytics));
-    }
-
-    function resetAnalytics() {
-      analytics = { plays: {}, searches: {}, totalPlays: 0, totalSearches: 0 };
-      localStorage.setItem('gandex_analytics', JSON.stringify(analytics));
-      renderAdminAnalytics();
-      showToast('Data analitik berhasil direset.');
-    }
-
-    function openAdminEntry() {
-      if (isAdminLoggedIn) {
-        switchView('admin');
-        switchAdminTab('analytics');
+    function toggleSidebar() {
+      if (window.innerWidth < 768) {
+        toggleMobileDrawer(true);
       } else {
-        const modal = document.getElementById('admin-login-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        const sb = document.getElementById('sidebar');
+        if (!sb) return;
+        const collapsed = sb.classList.toggle('sidebar-collapsed');
+        localStorage.setItem('gandex_sidebar_collapsed', collapsed ? '1' : '0');
       }
     }
 
@@ -2037,6 +2070,9 @@
       if (localStorage.getItem('gandex_theme') === 'dark') {
         document.documentElement.classList.add('dark');
         document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400 text-sm';
+      }
+      if (localStorage.getItem('gandex_sidebar_collapsed') === '1') {
+        document.getElementById('sidebar')?.classList.add('sidebar-collapsed');
       }
       tracks = filterLongTracksOnly(tracks);
       localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
