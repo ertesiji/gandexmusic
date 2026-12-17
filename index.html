@@ -1266,36 +1266,57 @@
           console.error('Search error:', err);
         }
       } else {
-        // Fallback otomatis ke backend Vercel Python (/api/ytmusic) jika API Key belum diisi
+        // Fallback otomatis ke Vercel Serverless Function /api/youtube (YOUTUBE_API_KEY)
+        // lalu ke /api/ytmusic jika /api/youtube belum tersedia
         try {
-          const resp = await fetch(`/api/ytmusic?q=${encodeURIComponent(q)}&limit=16`);
-          if (resp.ok) {
-            const data = await resp.json();
-            if (data.ok && Array.isArray(data.tracks)) {
-              const pyResults = data.tracks
+          const ytRes = await fetch(`/api/youtube?action=search&q=${encodeURIComponent(q)}&maxResults=16`);
+          if (ytRes.ok) {
+            const ytData = await ytRes.json();
+            if (ytData.ok && Array.isArray(ytData.tracks)) {
+              ytData.tracks
                 .map(item => ({
-                  ytId: item.ytId,
-                  title: item.title || 'Tanpa Judul',
-                  artist: item.artist || 'YouTube Music',
-                  channelId: item.channelId || '',
-                  genre: autoCategorizeGenre(item.title || '', item.genre || 'Musik'),
-                  duration: item.duration || '04:00',
-                  durationSec: item.durationSec || 240,
-                  cover: item.cover || `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`
+                  ...item,
+                  genre: autoCategorizeGenre(item.title || '', item.genre || 'Musik')
                 }))
-                .filter(t => !isShortTrack(t));
-
-              pyResults.forEach(yt => {
-                if (!tracks.some(x => x.ytId === yt.ytId)) {
-                  tracks.push(yt);
-                  results.push(yt);
-                }
-              });
+                .filter(t => !isShortTrack(t))
+                .forEach(yt => {
+                  if (!tracks.some(x => x.ytId === yt.ytId)) {
+                    tracks.push(yt);
+                    results.push(yt);
+                  }
+                });
               localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+            }
+          } else {
+            const resp = await fetch(`/api/ytmusic?q=${encodeURIComponent(q)}&limit=16`);
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data.ok && Array.isArray(data.tracks)) {
+                const pyResults = data.tracks
+                  .map(item => ({
+                    ytId: item.ytId,
+                    title: item.title || 'Tanpa Judul',
+                    artist: item.artist || 'YouTube Music',
+                    channelId: item.channelId || '',
+                    genre: autoCategorizeGenre(item.title || '', item.genre || 'Musik'),
+                    duration: item.duration || '04:00',
+                    durationSec: item.durationSec || 240,
+                    cover: item.cover || `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`
+                  }))
+                  .filter(t => !isShortTrack(t));
+
+                pyResults.forEach(yt => {
+                  if (!tracks.some(x => x.ytId === yt.ytId)) {
+                    tracks.push(yt);
+                    results.push(yt);
+                  }
+                });
+                localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+              }
             }
           }
         } catch (err) {
-          console.error('Vercel /api/ytmusic search error:', err);
+          console.error('Server search error:', err);
         }
       }
 
@@ -1900,13 +1921,16 @@
             return `<div onclick="playTrackByIndex(${idx})" class="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-brand/5 transition"><p class="font-bold text-xs sm:text-sm truncate">${t.title}</p><span class="text-xs text-slate-500 shrink-0 ml-3">${t.artist}</span></div>`;
           }).join('')}</div>`;
         } else {
-          body = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">${list.map(trackRowHtml).join('')}</div>`;
+          body = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-2">${list.map(trackRowHtml).join('')}</div>`;
         }
         return `
           <div>
             <div class="flex items-center justify-between gap-2 mb-2.5">
-              <h2 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2"><span class="w-1 h-4 rounded-full bg-brand"></span>${col.title}</h2>
-              <span class="text-[11px] font-semibold text-slate-500">${list.length} Lagu</span>
+              <h2 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
+                <span class="w-1 h-4 rounded-full bg-brand"></span>
+                ${col.title}
+              </h2>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${col.genre || 'Semua'} • ${list.length} Lagu</span>
             </div>
             ${body}
           </div>
@@ -1914,597 +1938,77 @@
       }).join('');
     }
 
-    function renderAdminColumns() {
-      const el = document.getElementById('admin-columns-list');
-      if (!el) return;
-      if (!customColumns.length) {
-        el.innerHTML = '<div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-xs text-slate-500">Belum ada kolom kustom. Tambahkan kolom baru di atas.</div>';
-        return;
-      }
-      el.innerHTML = customColumns.map((col, i) => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10">
-          <div class="min-w-0">
-            <p class="font-bold text-sm truncate">${col.title}</p>
-            <p class="text-xs text-slate-500">Genre: ${col.genre || 'Semua'} • Min: ${col.minMinutes || 0} mnt • ${col.layout === 'carousel' ? 'Carousel' : 'Grid'}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="adminMoveColumn(${i}, -1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white transition"><i class="fa-solid fa-arrow-up text-xs"></i></button>
-            <button onclick="adminMoveColumn(${i}, 1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white transition"><i class="fa-solid fa-arrow-down text-xs"></i></button>
-            <button onclick="adminToggleColumn(${i})" class="px-2.5 h-8 rounded-lg text-xs font-bold ${col.enabled === false ? 'bg-slate-200 dark:bg-white/10 text-slate-500' : 'bg-emerald-500/15 text-emerald-600'}">${col.enabled === false ? 'Off' : 'On'}</button>
-            <button onclick="adminDeleteColumn(${i})" class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-500 hover:bg-rose-100"><i class="fa-solid fa-trash text-xs"></i></button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function openChannelView(channelId) {
-      const ch = getChannel(channelId);
-      const chTracks = filterLongTracksOnly(tracks.filter(t => t.channelId === channelId));
-      const headerEl = document.getElementById('channel-detail-header');
-      const tracksEl = document.getElementById('channel-detail-tracks');
-      if (headerEl) {
-        headerEl.innerHTML = `
-          <div class="rounded-3xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-sm">
-            <div class="h-36 sm:h-48 w-full bg-slate-900 relative overflow-hidden">
-              <img src="${ch.banner}" alt="${ch.name}" class="w-full h-full object-cover" />
-            </div>
-            <div class="p-5 pt-0 relative">
-              <div class="flex flex-wrap items-end justify-between gap-4 -mt-10 sm:-mt-12 mb-3">
-                <div class="flex items-end gap-4">
-                  <img src="${ch.avatar}" alt="${ch.name}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-white dark:border-navy-900 shadow-lg bg-slate-800 relative z-10" />
-                  <div class="pb-1">
-                    <h1 class="text-xl sm:text-2xl font-extrabold flex items-center gap-1.5">${ch.name} <i class="fa-solid fa-circle-check text-brand text-base"></i></h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">${ch.subscribers} Sub • ${chTracks.length} lagu panjang • ${ch.genre}</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button onclick="if(${chTracks.length}>0) playTrackByIndex(tracks.findIndex(x=>x.ytId==='${chTracks[0]?.ytId || ''}'))" class="px-4 py-2 rounded-full bg-brand text-white text-xs font-bold hover:bg-brand-dark transition"><i class="fa-solid fa-play mr-1"></i> Putar Semua</button>
-                </div>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${ch.description || ''}</p>
-            </div>
-          </div>
-        `;
-      }
-      if (tracksEl) {
-        tracksEl.innerHTML = chTracks.length
-          ? chTracks.map(trackRowHtml).join('')
-          : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-xs text-slate-500">Belum ada lagu panjang di channel ini.</div>';
-      }
-      switchView('channel');
-    }
-
-    function loadTrackUI(t) {
-      if (!t) return;
-      document.getElementById('player-thumb').src = t.cover;
-      document.getElementById('player-title').textContent = t.title;
-      document.getElementById('player-artist').textContent = t.artist;
-      document.getElementById('modal-track-title').textContent = t.title;
-      const modalArtist = document.getElementById('modal-track-artist');
-      if (modalArtist) modalArtist.textContent = `${t.artist} • ${t.genre || 'Musik'}`;
-      document.getElementById('audio-cover').src = t.cover;
-      document.getElementById('audio-title').textContent = t.title;
-      document.getElementById('audio-artist').textContent = t.artist;
-      elapsedSec = 0;
-      updateTimeDisplay();
-      updateLikeIcon();
-      updateDislikeIcon();
-      renderPlayerQueue();
-      renderPlayerLyrics(t);
-      renderPlayerComments(t);
-      renderPlayerRelated(t);
-    }
-
-    function playTrackByIndex(idx) {
-      if (idx < 0 || idx >= tracks.length) return;
-      const t = tracks[idx];
-      if (!t || isShortTrack(t)) return showToast('Video Shorts diblokir.');
-      currentIndex = idx;
-      isPlaying = true;
-      loadTrackUI(t);
-      document.getElementById('play-pause-icon').className = 'fa-solid fa-pause';
-      const host = document.getElementById('yt-iframe-host');
-      if (host) {
-        host.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-      }
-      startProgressTimer();
-      trackAnalyticsPlay(t.title);
-    }
-
-    function playAllTracks() {
-      const firstIdx = tracks.findIndex(t => !isShortTrack(t));
-      if (firstIdx >= 0) playTrackByIndex(firstIdx);
-    }
-
-    function shuffleAndPlay() {
-      tracks = shuffleArray(filterLongTracksOnly(tracks));
-      renderAllShelves();
-      renderQuickPicks();
-      if (tracks.length > 0) playTrackByIndex(0);
-    }
-
-    function togglePlayPause() {
-      const t = tracks[currentIndex];
-      if (!t) return;
-      if (!isPlaying) {
-        playTrackByIndex(currentIndex);
-      } else {
-        isPlaying = false;
-        clearInterval(progressTimer);
-        document.getElementById('play-pause-icon').className = 'fa-solid fa-play ml-0.5';
-        const host = document.getElementById('yt-iframe-host');
-        if (host) host.innerHTML = '';
-      }
-    }
-
-    function nextTrack() {
-      if (!tracks.length) return;
-      if (repeatMode === 2) {
-        playTrackByIndex(currentIndex);
-        return;
-      }
-      if (isShuffleOn && tracks.length > 1) {
-        let rand = Math.floor(Math.random() * tracks.length);
-        if (rand === currentIndex) rand = (rand + 1) % tracks.length;
-        playTrackByIndex(rand);
-        return;
-      }
-      if (currentIndex + 1 < tracks.length) {
-        playTrackByIndex(currentIndex + 1);
-      } else if (repeatMode === 1) {
-        playTrackByIndex(0);
-      } else {
-        isPlaying = false;
-        clearInterval(progressTimer);
-        document.getElementById('play-pause-icon').className = 'fa-solid fa-play ml-0.5';
-      }
-    }
-
-    function prevTrack() {
-      if (!tracks.length) return;
-      playTrackByIndex((currentIndex - 1 + tracks.length) % tracks.length);
-    }
-
-    function formatSec(s) {
-      s = Math.max(0, Math.floor(s || 0));
-      const m = Math.floor(s / 60);
-      const sec = s % 60;
-      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
-    }
-
-    function updateTimeDisplay() {
-      const t = tracks[currentIndex];
-      const total = t ? (t.durationSec || parseDurationToSec(t.duration) || 240) : 240;
-      const el = document.getElementById('player-time-display');
-      const fill = document.getElementById('player-progress-fill');
-      if (el) el.textContent = `${formatSec(elapsedSec)} / ${formatSec(total)}`;
-      if (fill) fill.style.width = `${Math.min(100, (elapsedSec / total) * 100)}%`;
-    }
-
-    function startProgressTimer() {
-      clearInterval(progressTimer);
-      progressTimer = setInterval(() => {
-        if (!isPlaying) return;
-        const t = tracks[currentIndex];
-        const total = t ? (t.durationSec || parseDurationToSec(t.duration) || 240) : 240;
-        elapsedSec += 1;
-        if (elapsedSec >= total) {
-          nextTrack();
-        } else {
-          updateTimeDisplay();
-        }
-      }, 1000);
-    }
-
-    function seekTrackBar(e) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const t = tracks[currentIndex];
-      const total = t ? (t.durationSec || parseDurationToSec(t.duration) || 240) : 240;
-      elapsedSec = Math.floor(pct * total);
-      updateTimeDisplay();
-    }
-
-    function toggleShuffleMode() {
-      isShuffleOn = !isShuffleOn;
-      const btn = document.getElementById('shuffle-btn');
-      if (btn) btn.className = `w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition ${isShuffleOn ? 'text-brand' : 'text-slate-500 dark:text-slate-300'}`;
-      showToast(isShuffleOn ? 'Mode Acak: Aktif' : 'Mode Acak: Nonaktif');
-    }
-
-    function cycleRepeatMode() {
-      repeatMode = (repeatMode + 1) % 3;
-      const btn = document.getElementById('repeat-btn');
-      const badge = document.getElementById('repeat-one-badge');
-      const labels = ['Off', 'Semua Lagu', 'Satu Lagu'];
-      if (btn) btn.className = `w-8 h-8 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center transition relative ${repeatMode > 0 ? 'text-brand' : 'text-slate-500 dark:text-slate-300'}`;
-      if (badge) badge.classList.toggle('hidden', repeatMode !== 2);
-      showToast(`Ulangi: ${labels[repeatMode]}`);
-    }
-
-    function toggleDislikeCurrent() {
-      const t = tracks[currentIndex];
-      if (!t) return;
-      const idx = dislikedIds.indexOf(t.ytId);
-      if (idx >= 0) dislikedIds.splice(idx, 1);
-      else dislikedIds.push(t.ytId);
-      localStorage.setItem('gandex_dislikes', JSON.stringify(dislikedIds));
-      updateDislikeIcon();
-    }
-
-    function updateDislikeIcon() {
-      const t = tracks[currentIndex];
-      const icon = document.getElementById('dislike-btn-icon');
-      if (!icon || !t) return;
-      const disliked = dislikedIds.includes(t.ytId);
-      icon.className = disliked ? 'fa-solid fa-thumbs-down text-xs text-sky-400' : 'fa-regular fa-thumbs-down text-xs text-slate-400';
-    }
-
-    function setVolumeLevel(val) {
-      const icon = document.getElementById('volume-icon');
-      if (!icon) return;
-      const v = parseInt(val, 10) || 0;
-      icon.className = v === 0 ? 'fa-solid fa-volume-xmark text-xs text-rose-400' : v < 45 ? 'fa-solid fa-volume-low text-xs' : 'fa-solid fa-volume-high text-xs';
-    }
-
-    function toggleMute() {
-      const slider = document.getElementById('volume-slider');
-      if (!slider) return;
-      slider.value = slider.value === '0' ? '85' : '0';
-      setVolumeLevel(slider.value);
-    }
-
-    function switchPlayerSideTab(tab) {
-      ['next', 'lyrics', 'comments', 'related', 'eq'].forEach(t => {
-        document.getElementById(`side-panel-${t}`)?.classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.side-tab-btn').forEach(btn => {
-        const active = btn.dataset.sideTab === tab;
-        btn.className = `side-tab-btn px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition flex items-center gap-1 ${active ? 'border-brand text-white' : 'border-transparent text-slate-400 hover:text-white'}`;
-      });
-      if (tab === 'eq') {
-        renderEqBands();
-        renderMixerControls();
-      }
-    }
-
-    function renderPlayerQueue() {
-      const filterEl = document.getElementById('queue-filter-chips');
-      const listEl = document.getElementById('player-queue-list');
-      const filters = ['Semua', 'Dangdut', 'Ska', 'Remix & DJ', 'Pop & Santai'];
-      if (filterEl) {
-        filterEl.innerHTML = filters.map(f => `
-          <button onclick="currentQueueFilter='${f}'; renderPlayerQueue()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition ${currentQueueFilter === f ? 'bg-white text-slate-900' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${f}</button>
-        `).join('');
-      }
-      if (!listEl) return;
-      let list = filterLongTracksOnly(tracks);
-      if (currentQueueFilter !== 'Semua') {
-        list = list.filter(t => (t.genre || '').toLowerCase().includes(currentQueueFilter.toLowerCase()));
-      }
-      listEl.innerHTML = list.slice(0, 25).map(t => {
-        const idx = tracks.findIndex(x => x.ytId === t.ytId);
-        const active = idx === currentIndex;
-        return `
-          <div onclick="playTrackByIndex(${idx})" class="flex items-center gap-3 p-2 rounded-xl cursor-pointer transition ${active ? 'bg-white/15 border border-brand/50' : 'hover:bg-white/10 border border-transparent'}">
-            <img src="${t.cover}" alt="${t.title}" class="w-10 h-10 rounded-lg object-cover shrink-0" />
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold truncate ${active ? 'text-brand-light' : 'text-white'}">${t.title}</p>
-              <p class="text-[11px] text-slate-400 truncate">${t.artist}</p>
-            </div>
-            <span class="text-[10px] text-slate-400 shrink-0">${t.duration || '--:--'}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderPlayerLyrics(t) {
-      const el = document.getElementById('player-lyrics-content');
-      if (!el || !t) return;
-      el.textContent = `♪ ${t.title} — ${t.artist} ♪\n\nDi bawah langit biru yang tenang\nAlunan nada membawa kenangan\nMelangkah ringan mengikuti irama\nBersama musik yang takkan pernah pudar\n\n[Reff]\nPutar terus lagumu di Gandex Music\nHadirkan semangat di setiap detik\nDari senja hingga pagi menjelang\nHarmoni indah kan selalu terkenang\n\n(Lirik pratinjau • Kamu dapat menambahkan lirik lengkap melalui Panel Admin)`;
-    }
-
-    function renderPlayerComments(t) {
-      const el = document.getElementById('player-comments-list');
-      if (!el || !t) return;
-      const list = trackComments[t.ytId] || [
-        { author: 'Pendengar Setia', text: 'Lagunya enak banget buat santai sambil kerja!', time: '2 jam lalu' },
-        { author: 'Gandex Fan', text: 'Suara jernih, apalagi pakai preset EQ Koplo / DJ.', time: '1 hari lalu' }
-      ];
-      el.innerHTML = list.map(c => `
-        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="font-bold text-sky-300">${c.author}</span>
-            <span class="text-slate-400">${c.time}</span>
-          </div>
-          <p class="text-xs text-slate-200">${c.text}</p>
-        </div>
-      `).join('');
-    }
-
-    function addTrackComment() {
-      const t = tracks[currentIndex];
-      const inp = document.getElementById('comment-input');
-      const text = (inp?.value || '').trim();
-      if (!t || !text) return;
-      if (!trackComments[t.ytId]) trackComments[t.ytId] = [];
-      trackComments[t.ytId].unshift({ author: 'Anda', text, time: 'Baru saja' });
-      localStorage.setItem('gandex_comments', JSON.stringify(trackComments));
-      inp.value = '';
-      renderPlayerComments(t);
-    }
-
-    function renderPlayerRelated(t) {
-      const el = document.getElementById('player-related-list');
-      if (!el || !t) return;
-      const related = filterLongTracksOnly(tracks).filter(x => x.ytId !== t.ytId).slice(0, 12);
-      el.innerHTML = related.map(r => {
-        const idx = tracks.findIndex(x => x.ytId === r.ytId);
-        return `
-          <div onclick="playTrackByIndex(${idx})" class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 cursor-pointer transition">
-            <img src="${r.cover}" alt="${r.title}" class="w-16 h-10 rounded-lg object-cover shrink-0" />
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold truncate">${r.title}</p>
-              <p class="text-[11px] text-slate-400 truncate">${r.artist} • ${r.duration || '--:--'}</p>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderEqBands() {
-      const el = document.getElementById('eq-bands-container');
-      if (!el) return;
-      el.innerHTML = EQ_BANDS.map((label, i) => `
-        <div class="flex flex-col items-center justify-end h-full gap-1.5">
-          <span class="text-[9px] text-sky-300 font-mono" id="eq-val-${i}">${eqGains[i] > 0 ? '+' : ''}${eqGains[i]}</span>
-          <input type="range" min="-12" max="12" value="${eqGains[i]}" oninput="updateEqBand(${i}, this.value)"
-            style="writing-mode: vertical-lr; direction: rtl; height: 96px; width: 16px;"
-            class="accent-sky-400 cursor-pointer" />
-          <span class="text-[9px] text-slate-400 font-semibold">${label}</span>
-        </div>
-      `).join('');
-    }
-
-    function updateEqBand(i, val) {
-      eqGains[i] = parseInt(val, 10) || 0;
-      localStorage.setItem('gandex_eq_12', JSON.stringify(eqGains));
-      const lbl = document.getElementById(`eq-val-${i}`);
-      if (lbl) lbl.textContent = `${eqGains[i] > 0 ? '+' : ''}${eqGains[i]}`;
-    }
-
-    function applyEqPreset(name) {
-      if (!EQ_PRESETS[name]) return;
-      eqGains = [...EQ_PRESETS[name]];
-      localStorage.setItem('gandex_eq_12', JSON.stringify(eqGains));
-      renderEqBands();
-      showToast(`Preset EQ: ${name.toUpperCase()}`);
-    }
-
-    function renderMixerControls() {
-      const el = document.getElementById('mixer-controls');
-      if (!el) return;
-      const items = [
-        { key: 'bass', label: 'Bass Boost' },
-        { key: 'stereo', label: 'Stereo Widener' },
-        { key: 'reverb', label: 'Reverb / Hall' },
-        { key: 'vocal', label: 'Vocal Clarity' },
-        { key: 'preamp', label: 'Preamp Gain' },
-        { key: 'balance', label: 'Balance (L / R)' }
-      ];
-      el.innerHTML = items.map(it => `
-        <div>
-          <div class="flex justify-between text-[11px] mb-1">
-            <span class="font-semibold text-slate-200">${it.label}</span>
-            <span class="font-mono text-sky-300" id="mixer-val-${it.key}">${mixerState[it.key] ?? 50}%</span>
-          </div>
-          <input type="range" min="0" max="100" value="${mixerState[it.key] ?? 50}" oninput="updateMixer('${it.key}', this.value)" class="w-full accent-sky-400 cursor-pointer h-1.5" />
-        </div>
-      `).join('');
-    }
-
-    function updateMixer(key, val) {
-      mixerState[key] = parseInt(val, 10) || 0;
-      localStorage.setItem('gandex_mixer', JSON.stringify(mixerState));
-      const lbl = document.getElementById(`mixer-val-${key}`);
-      if (lbl) lbl.textContent = `${mixerState[key]}%`;
-    }
-
-    function setPlayerMode(mode) {
-      playerMode = mode;
-      const isVideo = mode === 'video';
-      document.getElementById('video-stage').classList.toggle('hidden', !isVideo);
-      document.getElementById('audio-stage').classList.toggle('hidden', isVideo);
-      document.getElementById('audio-stage').classList.toggle('flex', !isVideo);
-      document.getElementById('mode-btn-video').className = `px-3 py-1 rounded-full transition ${isVideo ? 'bg-brand text-white' : 'text-white/80 hover:text-white'}`;
-      document.getElementById('mode-btn-audio').className = `px-3 py-1 rounded-full transition ${!isVideo ? 'bg-brand text-white' : 'text-white/80 hover:text-white'}`;
-    }
-
-    function togglePlayerModal(show) {
-      document.getElementById('player-modal').classList.toggle('hidden', !show);
-    }
-
-    function toggleLikeById(ytId) {
-      if (!ytId) return;
-      const idx = likedIds.indexOf(ytId);
-      if (idx >= 0) likedIds.splice(idx, 1);
-      else likedIds.push(ytId);
-      localStorage.setItem('gandex_likes', JSON.stringify(likedIds));
-      updateLikeIcon();
-      updateLibraryStats();
-      renderAllShelves();
-      renderQuickPicks();
-    }
-
-    function toggleLikeCurrent() {
-      const t = tracks[currentIndex];
-      if (t) toggleLikeById(t.ytId);
-    }
-
-    function updateLikeIcon() {
-      const t = tracks[currentIndex];
-      const icon = document.getElementById('like-btn-icon');
-      if (!icon || !t) return;
-      const liked = likedIds.includes(t.ytId);
-      icon.className = liked ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart';
-    }
-
-    function updateLibraryStats() {
-      const statsEl = document.getElementById('library-stats');
-      const listEl = document.getElementById('liked-tracks-list');
-      const likedTracks = tracks.filter(t => likedIds.includes(t.ytId));
-      if (statsEl) statsEl.textContent = `${likedTracks.length} Lagu Disukai`;
-      if (listEl) {
-        listEl.innerHTML = likedTracks.length
-          ? likedTracks.map(trackRowHtml).join('')
-          : '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Belum ada lagu yang disukai.</div>';
-      }
-    }
-
-    function quickMoodSearch(mood) {
-      document.getElementById('global-search-input').value = `lagu indonesia ${mood}`;
-      handleGlobalSearch();
-    }
-
-    function toggleMobileDrawer(show) {
-      document.getElementById('mobile-drawer').classList.toggle('hidden', !show);
-    }
-
-    function toggleSidebar() {
-      if (window.innerWidth < 768) {
-        toggleMobileDrawer(true);
-      } else {
-        const sb = document.getElementById('sidebar');
-        if (!sb) return;
-        const collapsed = sb.classList.toggle('sidebar-collapsed');
-        localStorage.setItem('gandex_sidebar_collapsed', collapsed ? '1' : '0');
-      }
-    }
-
-    function openSettingsShortcut() {
-      openAdminEntry();
-      if (isAdminLoggedIn) switchAdminTab('settings');
-    }
-
-    function closeAdminLogin() {
-      const modal = document.getElementById('admin-login-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function toggleAdminPasswordVisibility() {
-      const inp = document.getElementById('admin-password-input');
-      const eye = document.getElementById('admin-pw-eye');
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        eye.className = 'fa-solid fa-eye-slash text-xs';
-      } else {
-        inp.type = 'password';
-        eye.className = 'fa-solid fa-eye text-xs';
-      }
-    }
-
-    function submitAdminLogin() {
-      const pw = document.getElementById('admin-password-input').value;
-      const err = document.getElementById('admin-login-error');
-      if (pw === ADMIN_PASSWORD_HASH) {
-        isAdminLoggedIn = true;
-        sessionStorage.setItem('gandex_admin_ok', '1');
-        err.classList.add('hidden');
-        closeAdminLogin();
-        switchView('admin');
-        switchAdminTab('analytics');
-        showToast('Berhasil masuk ke Dashboard Admin.');
-      } else {
-        err.textContent = 'Password salah.';
-        err.classList.remove('hidden');
-      }
-    }
-
-    function logoutAdmin() {
-      isAdminLoggedIn = false;
-      sessionStorage.removeItem('gandex_admin_ok');
-      switchView('home');
-      showToast('Anda telah keluar dari Panel Admin.');
-    }
-
-    function switchAdminTab(tab) {
-      ['analytics', 'channels', 'tracks', 'columns', 'genres', 'settings'].forEach(t => {
-        const el = document.getElementById(`admin-tab-${t}`);
-        if (el) el.classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
-        const active = btn.dataset.adminNav === tab;
-        btn.className = `admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-brand text-white shadow-blue-glow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'}`;
-      });
-      populateAdminSelects();
-      if (tab === 'analytics') renderAdminAnalytics();
-      if (tab === 'channels') renderAdminChannels();
-      if (tab === 'tracks') renderAdminTracks();
-      if (tab === 'columns') renderAdminColumns();
-      if (tab === 'genres') renderAdminGenres();
-      if (tab === 'settings') {
-        document.getElementById('yt-api-key-input').value = ytApiKey;
-        document.getElementById('setting-min-duration').value = getMinDurationSec();
-      }
-    }
-
-    async function syncYouTubeChannels(force) {
-      const inputEl = document.getElementById('yt-api-key-input');
-      if (inputEl && inputEl.value.trim()) {
-        ytApiKey = inputEl.value.trim();
-        localStorage.setItem('gandex_yt_api_key', ytApiKey);
-      }
+    async function syncYouTubeChannels(force = false) {
       if (!force && !shouldAutoSyncDaily()) return;
-      setApiStatus('info', '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyinkronkan lagu terbaru & trending...');
+      setApiStatus('info', '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyinkronkan lagu terbaru...');
+      let added = 0;
       try {
-        let added = 0;
         if (ytApiKey) {
-          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&regionCode=ID&order=date&maxResults=25&q=${encodeURIComponent('lagu indonesia terbaru')}&key=${encodeURIComponent(ytApiKey)}`;
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&regionCode=ID&order=date&maxResults=25&q=${encodeURIComponent('lagu indonesia terbaru trending')}&key=${encodeURIComponent(ytApiKey)}`;
           const resp = await fetch(url);
           const data = await resp.json();
-          (data.items || []).forEach(item => {
-            const ytId = item.id?.videoId;
-            if (!ytId || tracks.some(x => x.ytId === ytId)) return;
-            const title = item.snippet?.title || 'Tanpa Judul';
-            const tr = {
-              ytId,
-              title,
-              artist: item.snippet?.channelTitle || 'YouTube Indonesia',
-              channelId: item.snippet?.channelId || '',
-              genre: autoCategorizeGenre(title, 'Terbaru'),
-              duration: '04:05',
-              durationSec: 245,
-              cover: item.snippet?.thumbnails?.high?.url || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
-            };
-            if (!isShortTrack(tr)) {
-              tracks.unshift(tr);
-              added++;
-            }
-          });
+          if (data.items && Array.isArray(data.items)) {
+            data.items.forEach(item => {
+              const ytId = item.id?.videoId;
+              if (!ytId || tracks.some(x => x.ytId === ytId)) return;
+              const tr = {
+                ytId,
+                title: item.snippet?.title || 'Tanpa Judul',
+                artist: item.snippet?.channelTitle || 'YouTube',
+                channelId: item.snippet?.channelId || '',
+                genre: autoCategorizeGenre(item.snippet?.title || '', 'Trending'),
+                duration: '04:05',
+                durationSec: 245,
+                cover: item.snippet?.thumbnails?.high?.url || item.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+              };
+              if (!isShortTrack(tr)) {
+                tracks.unshift(tr);
+                added++;
+              }
+            });
+          }
         } else {
-          // Sinkronisasi otomatis lewat backend Vercel Python (/api/ytmusic?action=trending)
-          const resp = await fetch('/api/ytmusic?action=trending&limit=24');
-          if (resp.ok) {
-            const data = await resp.json();
-            if (data.ok && Array.isArray(data.tracks)) {
-              data.tracks.forEach(item => {
+          // Sinkronisasi otomatis lewat Vercel /api/youtube (YOUTUBE_API_KEY)
+          // lalu fallback ke /api/ytmusic?action=trending
+          const ytResp = await fetch('/api/youtube?action=trending&maxResults=25');
+          if (ytResp.ok) {
+            const ytData = await ytResp.json();
+            if (ytData.ok && Array.isArray(ytData.tracks)) {
+              ytData.tracks.forEach(item => {
                 if (!item.ytId || tracks.some(x => x.ytId === item.ytId)) return;
                 const tr = {
-                  ytId: item.ytId,
-                  title: item.title || 'Tanpa Judul',
-                  artist: item.artist || 'YouTube Music',
-                  channelId: item.channelId || '',
-                  genre: autoCategorizeGenre(item.title || '', 'Trending'),
-                  duration: item.duration || '04:00',
-                  durationSec: item.durationSec || 240,
-                  cover: item.cover || `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`
+                  ...item,
+                  genre: autoCategorizeGenre(item.title || '', 'Trending')
                 };
                 if (!isShortTrack(tr)) {
                   tracks.unshift(tr);
                   added++;
                 }
               });
+            }
+          } else {
+            const resp = await fetch('/api/ytmusic?action=trending&limit=24');
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data.ok && Array.isArray(data.tracks)) {
+                data.tracks.forEach(item => {
+                  if (!item.ytId || tracks.some(x => x.ytId === item.ytId)) return;
+                  const tr = {
+                    ytId: item.ytId,
+                    title: item.title || 'Tanpa Judul',
+                    artist: item.artist || 'YouTube Music',
+                    channelId: item.channelId || '',
+                    genre: autoCategorizeGenre(item.title || '', 'Trending'),
+                    duration: item.duration || '04:00',
+                    durationSec: item.durationSec || 240,
+                    cover: item.cover || `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`
+                  };
+                  if (!isShortTrack(tr)) {
+                    tracks.unshift(tr);
+                    added++;
+                  }
+                });
+              }
             }
           }
         }
