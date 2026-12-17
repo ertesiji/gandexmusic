@@ -1247,7 +1247,7 @@
                 title: item.snippet.title || 'Tanpa Judul',
                 artist: item.snippet.channelTitle || 'YouTube',
                 channelId: item.snippet.channelId || '',
-                genre: 'Musik',
+                genre: autoCategorizeGenre(item.snippet.title || '', 'Musik'),
                 duration: '04:00',
                 durationSec: 240,
                 cover: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${item.id.videoId}/hqdefault.jpg`
@@ -1260,13 +1260,53 @@
                 results.push(yt);
               }
             });
+            localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
           }
         } catch (err) {
           console.error('Search error:', err);
         }
+      } else {
+        // Fallback otomatis ke backend Vercel Python (/api/ytmusic) jika API Key belum diisi
+        try {
+          const resp = await fetch(`/api/ytmusic?q=${encodeURIComponent(q)}&limit=16`);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.ok && Array.isArray(data.tracks)) {
+              const pyResults = data.tracks
+                .map(item => ({
+                  ytId: item.ytId,
+                  title: item.title || 'Tanpa Judul',
+                  artist: item.artist || 'YouTube Music',
+                  channelId: item.channelId || '',
+                  genre: autoCategorizeGenre(item.title || '', item.genre || 'Musik'),
+                  duration: item.duration || '04:00',
+                  durationSec: item.durationSec || 240,
+                  cover: item.cover || `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`
+                }))
+                .filter(t => !isShortTrack(t));
+
+              pyResults.forEach(yt => {
+                if (!tracks.some(x => x.ytId === yt.ytId)) {
+                  tracks.push(yt);
+                  results.push(yt);
+                }
+              });
+              localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+            }
+          }
+        } catch (err) {
+          console.error('Vercel /api/ytmusic search error:', err);
+        }
       }
 
-      if (summaryEl) summaryEl.textContent = `Ditemukan ${results.length} hasil untuk "${q}".`;
+      // Simpan riwayat pencarian ke localStorage agar bisa diklik ulang kapan saja
+      try {
+        let history = JSON.parse(localStorage.getItem('gandex_search_history') || '[]');
+        history = [q, ...history.filter(item => item.toLowerCase() !== qLower)].slice(0, 10);
+        localStorage.setItem('gandex_search_history', JSON.stringify(history));
+      } catch (e) {}
+
+      if (summaryEl) summaryEl.textContent = `Ditemukan ${results.length} hasil untuk "${q}" (tersimpan otomatis di aplikasi).`;
       if (resEl) {
         resEl.innerHTML = results.length
           ? results.map(trackRowHtml).join('')
