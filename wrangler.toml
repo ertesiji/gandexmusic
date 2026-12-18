@@ -1,0 +1,11 @@
+name = "gandex-music"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
+
+Catatan Penting:
+
+JANGAN menaruh nilai API Key asli di file ini (karena di-upload ke GitHub).
+
+Daftarkan YOUTUBE_API_KEY sebagai Secret/Encrypted Variable di:
+
+Cloudflare Dashboard -> Workers & Pages -> gandex-music -> Settings -> Environment variables
