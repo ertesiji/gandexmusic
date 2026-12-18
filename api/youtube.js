@@ -1,34 +1,68 @@
 /**
- * Vercel Serverless Function untuk YouTube Data API v3.
- * Menyimpan YOUTUBE_API_KEY secara aman di Environment Variables Vercel
- * sehingga otomatis aktif di semua browser tanpa perlu input manual di frontend.
+ * Cloudflare Pages Function untuk YouTube Data API v3.
+ * Lokasi file wajib: functions/api/youtube.js
+ * Otomatis aktif di endpoint: /api/youtube
+ *
+ * Cara setting di Cloudflare Pages:
+ * 1. Buka Project -> Settings -> Environment Variables
+ * 2. Tambahkan variable: YOUTUBE_API_KEY = (API Key YouTube Anda)
+ * 3. Save & lakukan Redeploy.
  *
  * Endpoint:
  * - /api/youtube?action=trending&maxResults=25
  * - /api/youtube?action=search&q=kata_kunci&maxResults=16
  */
 
-module.exports = async function handler(req, res) {
-  // Header CORS agar dapat dipanggil dari frontend
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Content-Type': 'application/json; charset=utf-8'
+};
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).json({ ok: true });
-  }
+function jsonResponse(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: corsHeaders
+  });
+}
 
-  const apiKey = process.env.YOUTUBE_API_KEY;
+function cleanText(s = '') {
+  return String(s)
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function isShort(title = '') {
+  return /#shorts?\b|\/shorts\/|short video/i.test(title);
+}
+
+export async function onRequestOptions() {
+  return jsonResponse({ ok: true }, 200);
+}
+
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  const apiKey = env.YOUTUBE_API_KEY;
+
   if (!apiKey) {
-    return res.status(500).json({
-      ok: false,
-      error: 'Environment Variable YOUTUBE_API_KEY belum diatur di Vercel.'
-    });
+    return jsonResponse(
+      {
+        ok: false,
+        error: 'Environment Variable YOUTUBE_API_KEY belum diatur di Cloudflare Pages.'
+      },
+      500
+    );
   }
 
-  const action = String(req.query.action || 'search').toLowerCase();
-  const q = String(req.query.q || '').trim();
-  const maxResults = Math.max(1, Math.min(50, parseInt(req.query.maxResults || '20', 10) || 20));
+  const reqUrl = new URL(request.url);
+  const action = String(reqUrl.searchParams.get('action') || 'search').toLowerCase();
+  const q = String(reqUrl.searchParams.get('q') || '').trim();
+  const maxResults = Math.max(
+    1,
+    Math.min(50, parseInt(reqUrl.searchParams.get('maxResults') || '20', 10) || 20)
+  );
 
   try {
     let url = '';
@@ -37,7 +71,10 @@ module.exports = async function handler(req, res) {
       url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&regionCode=ID&order=date&maxResults=${maxResults}&q=${trendingQuery}&key=${encodeURIComponent(apiKey)}`;
     } else {
       if (!q) {
-        return res.status(400).json({ ok: false, error: "Parameter 'q' wajib diisi untuk pencarian." });
+        return jsonResponse(
+          { ok: false, error: "Parameter 'q' wajib diisi untuk pencarian." },
+          400
+        );
       }
       url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=${maxResults}&q=${encodeURIComponent(q)}&key=${encodeURIComponent(apiKey)}`;
     }
@@ -46,10 +83,14 @@ module.exports = async function handler(req, res) {
     const data = await ytResp.json();
 
     if (!ytResp.ok) {
-    const cleanText = (s = '') =>
-      String(s).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-
-    const isShort = (title = '') => /#shorts?\b|\/shorts\/|short video/i.test(title);
+      return jsonResponse(
+        {
+          ok: false,
+          error: data.error?.message || 'Gagal mengambil data dari YouTube Data API v3.'
+        },
+        ytResp.status
+      );
+    }
 
     const tracks = (data.items || [])
       .filter(item => item.id?.videoId && item.snippet)
@@ -68,16 +109,19 @@ module.exports = async function handler(req, res) {
       }))
       .filter(t => !isShort(t.title));
 
-    return res.status(200).json({
+    return jsonResponse({
       ok: true,
       action,
       count: tracks.length,
       tracks
     });
   } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      error: err.message || 'Terjadi kesalahan internal server.'
-    });
+    return jsonResponse(
+      {
+        ok: false,
+        error: err.message || 'Terjadi kesalahan internal server.'
+      },
+      500
+    );
   }
 }
