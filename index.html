@@ -64,6 +64,8 @@
     .eq-bar:nth-child(2) { animation-delay: 0.2s; }
     .eq-bar:nth-child(3) { animation-delay: 0.4s; }
     .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+    .eq-paused .eq-bar { animation-play-state: paused; height: 25%; }
+
     /* Desktop Sidebar Collapsed (Icon-only mode) */
     #sidebar { transition: width 0.2s ease; }
     #sidebar.sidebar-collapsed { width: 76px; }
@@ -82,6 +84,27 @@
       justify-content: center;
       padding-left: 0.5rem;
       padding-right: 0.5rem;
+    }
+
+    /* Vertical EQ Range Slider */
+    input[type="range"].eq-slider {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      width: 14px;
+      height: 112px;
+      accent-color: #0EA5E9;
+      cursor: pointer;
+    }
+
+    /* Hidden persistent player stage when modal is closed (keeps background playback alive) */
+    #player-modal.bg-alive-hidden {
+      display: flex !important;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: -10;
     }
   </style>
 </head>
@@ -103,8 +126,11 @@
             <path d="M29 38L32 41L35 38" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <div id="brand-text-wrap" class="leading-tight">
-          <span class="font-extrabold text-xl tracking-tight text-brand-dark dark:text-brand-light" id="brand-name-sidebar">Gandex</span>
+        <div id="brand-text-wrap" class="leading-tight min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-xl tracking-tight text-brand-dark dark:text-brand-light" id="brand-name-sidebar">Gandex</span>
+            <span id="sidebar-plan-badge" class="hidden px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider"></span>
+          </div>
           <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Music & Video</span>
         </div>
       </div>
@@ -123,6 +149,9 @@
           </button>
           <button onclick="switchView('search')" data-nav="search" title="Cari" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition">
             <i class="fa-solid fa-magnifying-glass w-5 text-center shrink-0"></i> <span class="sidebar-label truncate">Cari</span>
+          </button>
+          <button onclick="openUpgradeModal()" title="Upgrade Premium & Pro" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 transition">
+            <i class="fa-solid fa-crown w-5 text-center shrink-0"></i> <span class="sidebar-label truncate" id="sidebar-upgrade-label">Upgrade Pro</span>
           </button>
         </nav>
 
@@ -170,7 +199,7 @@
         </div>
       </div>
 
-      <!-- Bottom Spacer for Mini Player (Pengaturan bawah dihapus) -->
+      <!-- Bottom Spacer for Mini Player -->
       <div class="h-4 shrink-0"></div>
     </aside>
 
@@ -189,6 +218,7 @@
           <button onclick="switchView('explore'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/5"><i class="fa-solid fa-compass w-5"></i> Jelajahi</button>
           <button onclick="switchView('library'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/5"><i class="fa-solid fa-book-bookmark w-5"></i> Koleksi</button>
           <button onclick="switchView('search'); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/5"><i class="fa-solid fa-magnifying-glass w-5"></i> Cari</button>
+          <button onclick="openUpgradeModal(); toggleMobileDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20"><i class="fa-solid fa-crown w-5"></i> Paket Premium & Pro</button>
         </div>
         <div id="mobile-admin-nav" class="hidden flex-1 overflow-y-auto p-4 space-y-2">
           <p class="px-3.5 text-[11px] font-bold uppercase tracking-wider text-brand mb-2">Dashboard Admin</p>
@@ -224,6 +254,12 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <!-- Premium & Pro Plan Pill Button -->
+          <button id="header-plan-btn" onclick="openUpgradeModal()" title="Kelola Paket Premium & Pro" class="px-3 h-9 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-crown text-[11px]"></i>
+            <span id="header-plan-text" class="hidden sm:inline">Premium</span>
+          </button>
+
           <button onclick="toggleTheme()" title="Ganti Tema" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-brand/15 hover:text-brand flex items-center justify-center transition">
             <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
           </button>
@@ -305,6 +341,9 @@
             <div id="recommended-mixes" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
           </div>
 
+          <!-- AD SLOT 1: In-Feed Leaderboard Banner (Otomatis hilang untuk Premium/Pro) -->
+          <div id="ad-slot-home-top" class="gandex-ad-slot hidden"></div>
+
           <!-- Rilis Baru (Square Cards Carousel) -->
           <div>
             <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -340,6 +379,9 @@
 
           <!-- Kolom Kustom dari Dashboard Admin -->
           <div id="custom-columns-container" class="space-y-5"></div>
+
+          <!-- AD SLOT 2: Native / Sponsor Mid-Feed (Otomatis hilang untuk Premium/Pro) -->
+          <div id="ad-slot-home-mid" class="gandex-ad-slot hidden"></div>
 
           <!-- Rayuan Musik Nusantara -->
           <div>
@@ -381,9 +423,14 @@
 
         <!-- VIEW: LIBRARY -->
         <section id="view-library" class="hidden space-y-6">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-2xl font-extrabold tracking-tight">Koleksi Favorit</h2>
-            <span id="library-stats" class="text-xs font-semibold text-slate-500">0 Lagu Disukai</span>
+            <div class="flex items-center gap-2">
+              <button onclick="exportLikedPlaylistPro()" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500 hover:text-white transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-export"></i> Ekspor Playlist <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-600 text-white">PRO</span>
+              </button>
+              <span id="library-stats" class="text-xs font-semibold text-slate-500">0 Lagu Disukai</span>
+            </div>
           </div>
           <div id="liked-tracks-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </section>
@@ -547,7 +594,7 @@
             <div class="p-6 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-sm space-y-5">
               <div>
                 <h3 class="font-bold text-lg">Pengaturan Website & Profil</h3>
-                <p class="text-xs text-slate-500">Sesuaikan identitas website, nama admin, ikon, dan 5 pilihan tema warna aplikasi.</p>
+                <p class="text-xs text-slate-500">Sesuaikan identitas website, nama admin, ikon, paket langganan, dan 5 pilihan tema warna aplikasi.</p>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
@@ -566,6 +613,37 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-500 mb-1">Tagline / Deskripsi Website</label>
                 <input id="setting-tagline" type="text" value="Musik & Video Lebih Biru, Cepat & Premium." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm outline-none focus:ring-2 focus:ring-brand" />
+              </div>
+
+              <!-- Kontrol Paket Langganan (Admin Override) -->
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-2"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Kelola Status Paket Perangkat Ini</label>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="setUserPlan('free')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-white/10 hover:bg-slate-300 transition">Free</button>
+                  <button onclick="setUserPlan('premium')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-90 transition">Aktifkan Premium</button>
+                  <button onclick="setUserPlan('pro')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white hover:opacity-90 transition">Aktifkan Pro</button>
+                </div>
+              </div>
+
+              <!-- Pengaturan Slot Iklan (Monetisasi) -->
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-rectangle-ad text-brand"></i> Manajemen Slot Iklan (Khusus Pengguna Free)
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                    <input id="setting-ads-enabled" type="checkbox" checked class="accent-sky-500 w-4 h-4" />
+                    Aktifkan Iklan
+                  </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="setting-ad-title" type="text" placeholder="Judul Sponsor / Affiliate (cth: TWS Bass Murah)" class="px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 text-xs outline-none focus:ring-2 focus:ring-brand" />
+                  <input id="setting-ad-link" type="url" placeholder="Link Tujuan Iklan (https://...)" class="px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 text-xs outline-none focus:ring-2 focus:ring-brand" />
+                </div>
+                <textarea id="setting-ad-code" rows="2" placeholder="Opsional: Tempel kode HTML/Banner AdSense, Adsterra, atau Sponsor Kustom..." class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 text-xs outline-none focus:ring-2 focus:ring-brand font-mono"></textarea>
+                <button onclick="saveAdConfig()" class="px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-dark transition">
+                  <i class="fa-solid fa-check mr-1"></i> Simpan Konfigurasi Iklan
+                </button>
               </div>
 
               <!-- 5 Pilihan Tema Warna -->
@@ -620,12 +698,12 @@
     </div>
   </div>
 
-  <!-- Fullscreen Video / Now Playing Modal -->
-  <div id="player-modal" class="fixed inset-0 z-40 hidden bg-navy-950/98 backdrop-blur-xl flex flex-col text-white">
+  <!-- Fullscreen Video / Now Playing Modal (Tetap di DOM agar Background Play tidak terputus) -->
+  <div id="player-modal" class="fixed inset-0 z-40 bg-alive-hidden bg-navy-950/98 backdrop-blur-xl flex flex-col text-white">
     <!-- Top Bar -->
-    <div class="flex items-center justify-between px-4 sm:px-6 h-14 border-b border-white/10 shrink-0">
+    <div class="flex items-center justify-between px-4 sm:px-6 h-14 border-b border-white/10 shrink-0 gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <button onclick="togglePlayerModal(false)" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition">
+        <button onclick="togglePlayerModal(false)" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition shrink-0">
           <i class="fa-solid fa-chevron-down"></i>
         </button>
         <div class="min-w-0">
@@ -634,6 +712,20 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Background Play Toggle Pill -->
+        <button id="modal-bg-play-btn" onclick="toggleBackgroundPlay()" title="Putar di Belakang Layar (Premium)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-emerald-500/30 text-slate-200 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-headphones-simple text-[11px]"></i>
+          <span class="hidden md:inline">Belakang Layar</span>
+        </button>
+        <!-- Sleep Timer Button -->
+        <button id="modal-sleep-btn" onclick="cycleSleepTimer()" title="Sleep Timer (Premium)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-indigo-500/30 text-slate-200 flex items-center gap-1 transition">
+          <i class="fa-solid fa-moon text-[10px]"></i>
+          <span id="modal-sleep-label">Timer</span>
+        </button>
+        <!-- Playback Speed Button -->
+        <button id="modal-speed-btn" onclick="cyclePlaybackSpeed()" title="Kecepatan Putar (Premium)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-brand/30 text-slate-200 transition">
+          1x
+        </button>
         <div class="flex bg-white/10 rounded-full p-0.5 text-xs font-bold">
           <button id="mode-btn-audio" onclick="setPlayerMode('audio')" class="px-3 py-1 rounded-full transition">Lagu</button>
           <button id="mode-btn-video" onclick="setPlayerMode('video')" class="px-3 py-1 rounded-full bg-brand text-white transition">Video</button>
@@ -650,7 +742,7 @@
         </div>
         <div id="audio-stage" class="hidden flex-col items-center text-center">
           <img id="audio-cover" src="" alt="Cover" class="w-56 h-56 sm:w-80 sm:h-80 rounded-2xl object-cover shadow-blue-glow border border-white/15 mb-6" />
-          <div class="flex items-end gap-1.5 h-8 mb-4">
+          <div id="audio-eq-bars" class="flex items-end gap-1.5 h-8 mb-4 eq-paused">
             <span class="eq-bar w-1.5 rounded-full bg-brand-light"></span>
             <span class="eq-bar w-1.5 rounded-full bg-brand"></span>
             <span class="eq-bar w-1.5 rounded-full bg-sky-300"></span>
@@ -658,6 +750,10 @@
           </div>
           <h2 id="audio-title" class="text-xl sm:text-2xl font-extrabold text-white max-w-lg"></h2>
           <p id="audio-artist" class="text-sm text-sky-200 mt-1"></p>
+          <div id="bg-play-status-pill" class="hidden mt-4 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Pemutaran Latar Belakang & Kontrol Layar Kunci Aktif
+          </div>
         </div>
       </div>
 
@@ -717,7 +813,7 @@
           <div id="side-panel-eq" class="hidden space-y-4">
             <div>
               <div class="flex items-center justify-between mb-2">
-                <h4 class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-wave-square text-brand-light"></i> Equalizer 12-Band</h4>
+                <h4 class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-wave-square text-brand-light"></i> Equalizer 12-Band <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500 text-white">PRO</span></h4>
                 <button onclick="applyEqPreset('flat')" class="text-[11px] font-semibold text-sky-300 hover:underline">Reset Flat</button>
               </div>
               <div class="flex flex-wrap gap-1.5 mb-3">
@@ -727,20 +823,29 @@
                 <button onclick="applyEqPreset('vocal')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Vocal</button>
                 <button onclick="applyEqPreset('rock')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Rock</button>
                 <button onclick="applyEqPreset('acoustic')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 hover:bg-brand transition">Acoustic</button>
+                <button onclick="applyEqPreset('studio_pro')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:opacity-90 transition"><i class="fa-solid fa-crown mr-1"></i>Hi-Res Pro</button>
               </div>
               <div id="eq-bands-container" class="grid grid-cols-12 gap-1 p-3 rounded-2xl bg-white/5 border border-white/10 items-end h-44"></div>
             </div>
 
             <!-- Sound Mixer -->
             <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-              <h4 class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-sliders text-brand-light"></i> Sound Mixer</h4>
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-sliders text-brand-light"></i> Sound Mixer</h4>
+                <button onclick="toggleWakeLockPro()" id="pro-wakelock-btn" class="text-[10px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-indigo-500/40 font-semibold transition">
+                  <i class="fa-solid fa-bolt mr-1 text-amber-400"></i> Keep Awake (PRO)
+                </button>
+              </div>
               <div id="mixer-controls" class="space-y-2.5"></div>
               <p class="text-[10px] text-slate-400 leading-relaxed">
-                <i class="fa-solid fa-circle-info mr-1 text-sky-400"></i> Preset EQ & Mixer tersimpan otomatis di browser. (Audio stream YouTube IFrame dikunci kebijakan CORS browser; konfigurasi diterapkan sebagai profil audio & siap dihubungkan ke sumber audio lokal/CORS).
+                <i class="fa-solid fa-circle-info mr-1 text-sky-400"></i> Preset EQ & Mixer tersimpan otomatis di browser. Fitur <strong>Background Play</strong> & <strong>Media Session</strong> menjaga pemutaran tetap aktif di notifikasi & layar kunci.
               </p>
             </div>
           </div>
         </div>
+
+        <!-- AD SLOT 3: Player Companion Ad (Di bawah tab samping pemutar, non-intrusif) -->
+        <div id="ad-slot-player" class="gandex-ad-slot hidden p-3 border-t border-white/10 shrink-0"></div>
       </aside>
     </div>
 
@@ -751,8 +856,8 @@
   <!-- Bottom Sticky Mini Player (Full YouTube Music Controls) -->
   <footer class="fixed bottom-0 inset-x-0 z-50 h-20 glass border-t border-slate-200/80 dark:border-white/10 flex flex-col justify-between">
     <!-- Top Seek / Progress Bar -->
-    <div class="w-full h-1 bg-slate-200/80 dark:bg-white/10 cursor-pointer group relative" onclick="seekTrackBar(event)">
-      <div id="player-progress-fill" class="h-full bg-brand transition-all duration-300" style="width: 18%;"></div>
+    <div class="w-full h-1.5 bg-slate-200/80 dark:bg-white/10 cursor-pointer group relative" onclick="seekTrackBar(event)">
+      <div id="player-progress-fill" class="h-full bg-brand transition-all duration-300" style="width: 0%;"></div>
     </div>
 
     <div class="flex-1 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
@@ -792,8 +897,13 @@
         </button>
       </div>
 
-      <!-- Right: Volume + EQ + Mode + Expand -->
+      <!-- Right: Background Play + Volume + EQ + Mode + Expand -->
       <div class="hidden sm:flex items-center gap-2 justify-end shrink-0">
+        <!-- Quick Background Play Toggle in Mini Player -->
+        <button id="mini-bg-play-btn" onclick="toggleBackgroundPlay()" title="Putar di Belakang Layar (Premium/Pro)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-white/10 hover:bg-emerald-500 hover:text-white transition flex items-center gap-1">
+          <i class="fa-solid fa-headphones-simple text-[10px]"></i>
+          <span class="hidden xl:inline">BG Play</span>
+        </button>
         <div class="hidden lg:flex items-center gap-1.5 mr-1">
           <button onclick="toggleMute()" class="w-7 h-7 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center">
             <i id="volume-icon" class="fa-solid fa-volume-high text-xs"></i>
@@ -812,6 +922,106 @@
       </div>
     </div>
   </footer>
+
+  <!-- Upgrade Premium & Pro Modal -->
+  <div id="upgrade-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-4xl rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 bg-gradient-to-r from-brand-dark via-brand to-indigo-600 text-white flex items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold uppercase tracking-wider mb-1">
+            <i class="fa-solid fa-crown text-amber-300"></i> Gandex Membership
+          </span>
+          <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">Tingkatkan ke Gandex Premium & Pro</h3>
+          <p class="text-xs sm:text-sm text-sky-100 mt-0.5">Putar musik di belakang layar, kontrol layar kunci, Sleep Timer, & Audio EQ Pro.</p>
+        </div>
+        <button onclick="closeUpgradeModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Plans Grid -->
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Free Plan -->
+          <div id="plan-card-free" class="p-5 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Free</span>
+                <span id="badge-active-free" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">Aktif</span>
+              </div>
+              <p class="text-2xl font-extrabold">Rp 0<span class="text-xs font-medium text-slate-400">/bln</span></p>
+              <ul class="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Streaming Video & Musik bebas Shorts</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Pencarian & Channel Pilihan</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Koleksi Favorit & Komentar</li>
+                <li class="flex items-center gap-2 text-slate-400"><i class="fa-solid fa-xmark"></i> Putar di Belakang Layar</li>
+                <li class="flex items-center gap-2 text-slate-400"><i class="fa-solid fa-xmark"></i> Sleep Timer & EQ Hi-Res Pro</li>
+              </ul>
+            </div>
+            <button onclick="setUserPlan('free')" class="mt-5 w-full py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold hover:bg-slate-300 dark:hover:bg-white/20 transition">
+              Gunakan Free
+            </button>
+          </div>
+
+          <!-- Premium Plan -->
+          <div id="plan-card-premium" class="p-5 rounded-2xl border-2 border-amber-500/70 bg-gradient-to-b from-amber-50/70 to-white dark:from-amber-500/10 dark:to-navy-900 flex flex-col justify-between relative shadow-sm">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1"><i class="fa-solid fa-star"></i> Premium</span>
+                <span id="badge-active-premium" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">Aktif</span>
+              </div>
+              <p class="text-2xl font-extrabold">Rp 29.000<span class="text-xs font-medium text-slate-400">/bln</span></p>
+              <ul class="mt-4 space-y-2 text-xs text-slate-700 dark:text-slate-200">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-500"></i> <strong>Putar di Belakang Layar (BG Play)</strong></li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-500"></i> Kontrol Notifikasi & Layar Kunci</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-500"></i> Mode Audio-Only (Hemat Kuota)</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-500"></i> Sleep Timer & Speed Control (0.75x–2x)</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-500"></i> Bebas Gangguan & Lencana Premium</li>
+              </ul>
+            </div>
+            <button onclick="activatePlanFlow('premium')" class="mt-5 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-extrabold shadow hover:opacity-95 transition">
+              Aktifkan Premium
+            </button>
+          </div>
+
+          <!-- Pro Plan -->
+          <div id="plan-card-pro" class="p-5 rounded-2xl border-2 border-indigo-500 bg-gradient-to-b from-indigo-50/80 to-white dark:from-indigo-500/15 dark:to-navy-900 flex flex-col justify-between relative shadow-blue-glow-sm">
+            <span class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[10px] font-extrabold shadow">TERBAIK</span>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1"><i class="fa-solid fa-crown"></i> Gandex PRO</span>
+                <span id="badge-active-pro" class="hidden px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">Aktif</span>
+              </div>
+              <p class="text-2xl font-extrabold">Rp 59.000<span class="text-xs font-medium text-slate-400">/bln</span></p>
+              <ul class="mt-4 space-y-2 text-xs text-slate-700 dark:text-slate-200">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-500"></i> <strong>Semua Fitur Premium + BG Play</strong></li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-500"></i> 12-Band EQ & Hi-Res Studio Preset</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-500"></i> Keep-Awake (Screen Wake Lock API)</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-500"></i> Ekspor Playlist Koleksi (.JSON)</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-500"></i> Smart Queue & Lencana PRO Eksklusif</li>
+              </ul>
+            </div>
+            <button onclick="activatePlanFlow('pro')" class="mt-5 w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white text-xs font-extrabold shadow hover:opacity-95 transition">
+              Aktifkan Gandex PRO
+            </button>
+          </div>
+        </div>
+
+        <!-- Promo Code Redemption -->
+        <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs text-slate-600 dark:text-slate-300">
+            <p class="font-bold">Punya Kode Voucher / Uji Coba Gratis?</p>
+            <p class="text-[11px] text-slate-500">Coba ketik <code class="px-1.5 py-0.5 rounded bg-brand/15 text-brand font-bold">GANDEXPREMIUM</code> atau <code class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-500 font-bold">GANDEXPRO</code> untuk aktivasi instan.</p>
+          </div>
+          <div class="flex gap-2 w-full sm:w-auto">
+            <input id="promo-code-input" type="text" placeholder="Masukkan kode promo..." onkeydown="if(event.key==='Enter') redeemPromoCode()" class="flex-1 sm:w-44 px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 text-xs outline-none focus:ring-2 focus:ring-brand uppercase" />
+            <button onclick="redeemPromoCode()" class="px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-dark transition shrink-0">Klaim</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Admin Login Modal (Password Tunggal: Gandex123) -->
   <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
@@ -846,7 +1056,10 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition duration-300"></div>
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition duration-300 text-center max-w-[90vw]"></div>
+
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
     // =========================================================================
@@ -919,9 +1132,26 @@
     let analytics = JSON.parse(localStorage.getItem('gandex_analytics') || '{"plays":{},"searches":{},"totalPlays":0,"totalSearches":0}');
     let ytApiKey = localStorage.getItem('gandex_yt_api_key') || '';
     let isAdminLoggedIn = sessionStorage.getItem('gandex_admin_ok') === '1';
+
+    // Membership & Background Play State
+    let userPlan = localStorage.getItem('gandex_plan') || 'free'; // 'free' | 'premium' | 'pro'
+    let backgroundPlayEnabled = localStorage.getItem('gandex_bg_play') === '1';
+    let sleepTimerMinutes = 0;
+    let sleepTimerHandle = null;
+    let sleepEndTimestamp = 0;
+    let playbackSpeed = 1;
+    let wakeLockSentinel = null;
+    let bgAudioCtx = null;
+    let bgSilentOsc = null;
+    let ytPlayer = null;
+    let ytPlayerReady = false;
+    let pendingPlayYtId = null;
+
     let currentCategory = 'Semua';
     let currentIndex = 0;
     let isPlaying = false;
+    let isMuted = false;
+    let currentVolume = 85;
     let playerMode = 'video';
     let repeatMode = 0; // 0: off, 1: all, 2: one
     let isShuffleOn = false;
@@ -939,9 +1169,1060 @@
       koplo: [9, 8, 6, 3, 0, 1, 3, 4, 6, 7, 6, 5],
       vocal: [-2, -2, -1, 1, 4, 6, 6, 4, 2, 0, -1, -2],
       rock: [5, 4, 2, -1, -2, 0, 2, 4, 5, 6, 5, 4],
-      acoustic: [3, 2, 1, 1, 2, 2, 3, 3, 2, 2, 1, 1]
+      acoustic: [3, 2, 1, 1, 2, 2, 3, 3, 2, 2, 1, 1],
+      studio_pro: [6, 5, 3, 1, 0, 2, 4, 5, 6, 7, 8, 7]
     };
 
+    // =========================================================================
+    // PREMIUM & PRO MEMBERSHIP ENGINE
+    // =========================================================================
+    function hasPremiumAccess() {
+      return userPlan === 'premium' || userPlan === 'pro';
+    }
+
+    function hasProAccess() {
+      return userPlan === 'pro';
+    }
+
+    function requirePlan(required, featureName) {
+      if (required === 'premium' && !hasPremiumAccess()) {
+        showToast(`Fitur "${featureName}" khusus Gandex Premium & Pro!`);
+        openUpgradeModal();
+        return false;
+      }
+      if (required === 'pro' && !hasProAccess()) {
+        showToast(`Fitur "${featureName}" khusus Gandex PRO!`);
+        openUpgradeModal();
+        return false;
+      }
+      return true;
+    }
+
+    function setUserPlan(plan) {
+      if (!['free', 'premium', 'pro'].includes(plan)) return;
+      userPlan = plan;
+      localStorage.setItem('gandex_plan', plan);
+      if (plan === 'free' && backgroundPlayEnabled) {
+        backgroundPlayEnabled = false;
+        localStorage.setItem('gandex_bg_play', '0');
+        stopSilentKeepAlive();
+      }
+      if (plan !== 'free' && !backgroundPlayEnabled) {
+        // Otomatis aktifkan Background Play saat upgrade ke Premium/Pro
+        backgroundPlayEnabled = true;
+        localStorage.setItem('gandex_bg_play', '1');
+      }
+      updatePlanUI();
+      updateBgPlayUI();
+      showToast(
+        plan === 'pro'
+          ? 'Selamat! Gandex PRO aktif — Semua fitur canggih & Background Play terbuka.'
+          : plan === 'premium'
+          ? 'Selamat! Gandex Premium aktif — Putar di Belakang Layar siap digunakan.'
+          : 'Paket dialihkan ke Gandex Free.'
+      );
+    }
+
+    function activatePlanFlow(plan) {
+      setUserPlan(plan);
+      closeUpgradeModal();
+    }
+
+    function redeemPromoCode() {
+      const inp = document.getElementById('promo-code-input');
+      const code = (inp?.value || '').trim().toUpperCase();
+      if (!code) return showToast('Masukkan kode promo terlebih dahulu.');
+      if (code === 'GANDEXPRO' || code === 'PRO2026') {
+        inp.value = '';
+        activatePlanFlow('pro');
+      } else if (code === 'GANDEXPREMIUM' || code === 'PREMIUM') {
+        inp.value = '';
+        activatePlanFlow('premium');
+      } else {
+        showToast('Kode promo tidak valid. Coba GANDEXPREMIUM atau GANDEXPRO.');
+      }
+    }
+
+    function openUpgradeModal() {
+      updatePlanUI();
+      const modal = document.getElementById('upgrade-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeUpgradeModal() {
+      const modal = document.getElementById('upgrade-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function updatePlanUI() {
+      const headerBtn = document.getElementById('header-plan-btn');
+      const headerText = document.getElementById('header-plan-text');
+      const sidebarBadge = document.getElementById('sidebar-plan-badge');
+      const sidebarUpgradeLabel = document.getElementById('sidebar-upgrade-label');
+
+      ['free', 'premium', 'pro'].forEach(p => {
+        document.getElementById(`badge-active-${p}`)?.classList.toggle('hidden', userPlan !== p);
+      });
+
+      if (userPlan === 'pro') {
+        if (headerBtn) headerBtn.className = 'px-3 h-9 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white text-xs font-extrabold shadow-sm hover:opacity-95 flex items-center gap-1.5 transition';
+        if (headerText) headerText.textContent = 'PRO';
+        if (sidebarBadge) {
+          sidebarBadge.textContent = 'PRO';
+          sidebarBadge.className = 'px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-indigo-600 to-purple-600 text-white';
+        }
+        if (sidebarUpgradeLabel) sidebarUpgradeLabel.textContent = 'Gandex PRO Aktif';
+      } else if (userPlan === 'premium') {
+        if (headerBtn) headerBtn.className = 'px-3 h-9 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-extrabold shadow-sm hover:opacity-95 flex items-center gap-1.5 transition';
+        if (headerText) headerText.textContent = 'PREMIUM';
+        if (sidebarBadge) {
+          sidebarBadge.textContent = 'PREMIUM';
+          sidebarBadge.className = 'px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-amber-500 text-white';
+        }
+        if (sidebarUpgradeLabel) sidebarUpgradeLabel.textContent = 'Premium Aktif';
+      } else {
+        if (headerBtn) headerBtn.className = 'px-3 h-9 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-1.5 transition';
+        if (headerText) headerText.textContent = 'Upgrade';
+        if (sidebarBadge) sidebarBadge.className = 'hidden';
+        if (sidebarUpgradeLabel) sidebarUpgradeLabel.textContent = 'Upgrade Pro';
+      }
+      renderAdSlots();
+    }
+
+    // =========================================================================
+    // AD SLOT ENGINE (OTOMATIS BEBAS IKLAN UNTUK PREMIUM & PRO)
+    // =========================================================================
+    let adConfig = JSON.parse(localStorage.getItem('gandex_ad_config') || 'null') || {
+      enabled: true,
+      title: 'Headphone & TWS Bass Jernih — Promo Diskon s/d 50%',
+      link: 'https://shopee.co.id',
+      customHtml: ''
+    };
+
+    function saveAdConfig() {
+      adConfig = {
+        enabled: document.getElementById('setting-ads-enabled')?.checked ?? true,
+        title: (document.getElementById('setting-ad-title')?.value || '').trim() || 'Promo Audio & Aksesoris Musik Pilihan',
+        link: (document.getElementById('setting-ad-link')?.value || '').trim() || '#',
+        customHtml: (document.getElementById('setting-ad-code')?.value || '').trim()
+      };
+      localStorage.setItem('gandex_ad_config', JSON.stringify(adConfig));
+      renderAdSlots();
+      showToast('Konfigurasi iklan berhasil disimpan!');
+    }
+
+    function renderAdSlots() {
+      const slots = document.querySelectorAll('.gandex-ad-slot');
+      const shouldShow = adConfig.enabled && !hasPremiumAccess();
+
+      slots.forEach(el => {
+        if (!shouldShow) {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+          return;
+        }
+        el.classList.remove('hidden');
+      });
+      if (!shouldShow) return;
+
+      const topEl = document.getElementById('ad-slot-home-top');
+      const midEl = document.getElementById('ad-slot-home-mid');
+      const playerEl = document.getElementById('ad-slot-player');
+
+      if (adConfig.customHtml) {
+        if (topEl) topEl.innerHTML = `<div class="rounded-2xl p-2 bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-white/10 text-center overflow-hidden">${adConfig.customHtml}</div>`;
+        if (midEl) midEl.innerHTML = `<div class="rounded-2xl p-2 bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-white/10 text-center overflow-hidden">${adConfig.customHtml}</div>`;
+        if (playerEl) playerEl.innerHTML = `<div class="rounded-xl p-1.5 bg-white/5 border border-white/10 text-center overflow-hidden">${adConfig.customHtml}</div>`;
+        return;
+      }
+
+      // Default Native Banner 1: Leaderboard Responsive
+      if (topEl) {
+        topEl.innerHTML = `
+          <div class="rounded-2xl p-3.5 sm:px-5 bg-gradient-to-r from-sky-500/10 via-white to-indigo-500/10 dark:from-sky-500/15 dark:via-navy-900 dark:to-indigo-500/15 border border-slate-200/90 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-white/10 text-[9px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-300 shrink-0">Iklan</span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold truncate">${adConfig.title}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Rekomendasi sponsor audio pilihan • Klik untuk melihat penawaran</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${adConfig.link}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-brand text-white text-[11px] font-bold hover:bg-brand-dark transition">Lihat Promo</a>
+              <button onclick="openUpgradeModal()" class="px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-500 hover:text-amber-500 transition" title="Upgrade ke Premium untuk bebas iklan">Hilangkan Iklan</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Default Native Banner 2: Mid-Feed Card
+      if (midEl) {
+        midEl.innerHTML = `
+          <div class="rounded-2xl p-4 bg-white dark:bg-navy-900 border border-dashed border-brand/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fa-solid fa-headphones text-lg"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">Sponsor Native</span>
+                  <span class="text-[11px] text-slate-400">Slot Iklan 728x90 / Native</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold mt-0.5">Dengarkan Tanpa Gangguan & Putar di Belakang Layar</p>
+              </div>
+            </div>
+            <button onclick="openUpgradeModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-extrabold hover:opacity-95 transition shrink-0">
+              <i class="fa-solid fa-crown mr-1"></i> Bebas Iklan Sekarang
+            </button>
+          </div>
+        `;
+      }
+
+      // Default Companion Ad 3: Compact Player Ad
+      if (playerEl) {
+        playerEl.innerHTML = `
+          <div class="rounded-xl p-2.5 bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[9px] font-bold uppercase text-amber-400">Iklan Companion</span>
+              <p class="text-[11px] font-semibold text-white truncate">${adConfig.title}</p>
+            </div>
+            <button onclick="openUpgradeModal()" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold shrink-0 hover:bg-amber-400 transition">No Ads</button>
+          </div>
+        `;
+      }
+    }
+
+    function stopSilentKeepAlive() {
+      try {
+        if (bgSilentOsc) {
+          bgSilentOsc.stop();
+          bgSilentOsc.disconnect();
+          bgSilentOsc = null;
+        }
+      } catch (e) {}
+    }
+
+    function toggleBackgroundPlay() {
+      if (!requirePlan('premium', 'Putar di Belakang Layar')) return;
+      backgroundPlayEnabled = !backgroundPlayEnabled;
+      localStorage.setItem('gandex_bg_play', backgroundPlayEnabled ? '1' : '0');
+      if (backgroundPlayEnabled) {
+        startSilentKeepAlive();
+        updateMediaSessionMetadata(tracks[currentIndex]);
+        showToast('Putar di Belakang Layar & Kontrol Layar Kunci AKTIF!');
+      } else {
+        stopSilentKeepAlive();
+        showToast('Mode Putar di Belakang Layar dimatikan.');
+      }
+      updateBgPlayUI();
+    }
+
+    function updateBgPlayUI() {
+      const miniBtn = document.getElementById('mini-bg-play-btn');
+      const modalBtn = document.getElementById('modal-bg-play-btn');
+      const statusPill = document.getElementById('bg-play-status-pill');
+      const active = backgroundPlayEnabled && hasPremiumAccess();
+
+      if (miniBtn) {
+        miniBtn.className = active
+          ? 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm hover:bg-emerald-600 transition flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-white/10 hover:bg-emerald-500 hover:text-white transition flex items-center gap-1';
+      }
+      if (modalBtn) {
+        modalBtn.className = active
+          ? 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white flex items-center gap-1.5 transition shadow-sm'
+          : 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-emerald-500/30 text-slate-200 flex items-center gap-1.5 transition';
+      }
+      if (statusPill) {
+        statusPill.classList.toggle('hidden', !active);
+      }
+    }
+
+    function updateMediaSessionMetadata(track) {
+      if (!('mediaSession' in navigator) || !track) return;
+      try {
+        const art = track.cover || `https://i.ytimg.com/vi/${track.ytId}/hqdefault.jpg`;
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title || 'Gandex Music',
+          artist: track.artist || 'Gandex',
+          album: track.genre || 'Gandex Streaming',
+          artwork: [
+            { src: art, sizes: '96x96', type: 'image/jpeg' },
+            { src: art, sizes: '256x256', type: 'image/jpeg' },
+            { src: art, sizes: '512x512', type: 'image/jpeg' }
+          ]
+        });
+        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+        navigator.mediaSession.setActionHandler('play', () => { if (!isPlaying) togglePlayPause(); });
+        navigator.mediaSession.setActionHandler('pause', () => { if (isPlaying) togglePlayPause(); });
+        navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+        navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack());
+        navigator.mediaSession.setActionHandler('seekbackward', () => seekRelative(-10));
+        navigator.mediaSession.setActionHandler('seekforward', () => seekRelative(10));
+      } catch (e) {}
+    }
+
+    // Jaga pemutaran saat berpindah tab / meminimalkan browser jika Background Play aktif
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isPlaying && backgroundPlayEnabled && hasPremiumAccess()) {
+        startSilentKeepAlive();
+        setTimeout(() => {
+          try {
+            if (ytPlayer && ytPlayerReady && ytPlayer.getPlayerState() !== 1) {
+              ytPlayer.playVideo();
+            }
+          } catch (e) {}
+        }, 350);
+      }
+    });
+
+    async function toggleWakeLockPro() {
+      if (!requirePlan('pro', 'Keep-Awake (Screen Wake Lock)')) return;
+      const btn = document.getElementById('pro-wakelock-btn');
+      if (wakeLockSentinel) {
+        try { await wakeLockSentinel.release(); } catch (e) {}
+        wakeLockSentinel = null;
+        if (btn) btn.className = 'text-[10px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-indigo-500/40 font-semibold transition';
+        showToast('Mode Keep-Awake dimatikan.');
+        return;
+      }
+      if (!('wakeLock' in navigator)) {
+        showToast('Browser ini belum mendukung Screen Wake Lock API.');
+        return;
+      }
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        if (btn) btn.className = 'text-[10px] px-2.5 py-1 rounded-full bg-indigo-500 text-white font-bold transition';
+        showToast('Keep-Awake PRO aktif: sesi layar dijaga tetap menyala.');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+          if (btn) btn.className = 'text-[10px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-indigo-500/40 font-semibold transition';
+        });
+      } catch (err) {
+        showToast('Gagal mengaktifkan Keep-Awake.');
+      }
+    }
+
+    // =========================================================================
+    // SLEEP TIMER & PLAYBACK SPEED (PREMIUM / PRO)
+    // =========================================================================
+    function cycleSleepTimer() {
+      if (!requirePlan('premium', 'Sleep Timer')) return;
+      const options = [0, 15, 30, 45, 60];
+      const nextIdx = (options.indexOf(sleepTimerMinutes) + 1) % options.length;
+      sleepTimerMinutes = options[nextIdx];
+      clearTimeout(sleepTimerHandle);
+
+      const label = document.getElementById('modal-sleep-label');
+      const btn = document.getElementById('modal-sleep-btn');
+      if (sleepTimerMinutes === 0) {
+        sleepEndTimestamp = 0;
+        if (label) label.textContent = 'Timer';
+        if (btn) btn.className = 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-indigo-500/30 text-slate-200 flex items-center gap-1 transition';
+        showToast('Sleep Timer dimatikan.');
+      } else {
+        sleepEndTimestamp = Date.now() + sleepTimerMinutes * 60000;
+        if (label) label.textContent = `${sleepTimerMinutes}m`;
+        if (btn) btn.className = 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-indigo-500 text-white flex items-center gap-1 transition';
+        showToast(`Sleep Timer diatur: musik berhenti otomatis dalam ${sleepTimerMinutes} menit.`);
+        sleepTimerHandle = setTimeout(() => {
+          if (isPlaying) togglePlayPause();
+          sleepTimerMinutes = 0;
+          if (label) label.textContent = 'Timer';
+          if (btn) btn.className = 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-indigo-500/30 text-slate-200 flex items-center gap-1 transition';
+          showToast('Sleep Timer selesai. Musik dijeda otomatis.');
+        }, sleepTimerMinutes * 60000);
+      }
+    }
+
+    function cyclePlaybackSpeed() {
+      if (!requirePlan('premium', 'Kecepatan Putar')) return;
+      const speeds = [0.75, 1, 1.25, 1.5, 2];
+      playbackSpeed = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.length];
+      const btn = document.getElementById('modal-speed-btn');
+      if (btn) btn.textContent = `${playbackSpeed}x`;
+      try {
+        if (ytPlayer && ytPlayerReady && typeof ytPlayer.setPlaybackRate === 'function') {
+          ytPlayer.setPlaybackRate(playbackSpeed);
+        }
+      } catch (e) {}
+      showToast(`Kecepatan pemutaran: ${playbackSpeed}x`);
+    }
+
+    function exportLikedPlaylistPro() {
+      if (!requirePlan('pro', 'Ekspor Playlist Koleksi')) return;
+      const liked = tracks.filter(t => likedIds.includes(t.ytId));
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), plan: userPlan, total: liked.length, tracks: liked }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'gandex-pro-playlist.json';
+      a.click();
+      showToast(`Playlist (${liked.length} lagu) berhasil diekspor!`);
+    }
+
+    // =========================================================================
+    // YOUTUBE IFRAME PLAYER API & FULL PLAYBACK CONTROLS
+    // =========================================================================
+    window.onYouTubeIframeAPIReady = function () {
+      const host = document.getElementById('yt-iframe-host');
+      if (!host) return;
+      const initialId = tracks[currentIndex]?.ytId || 'dQw4w9WgXcQ';
+      ytPlayer = new YT.Player('yt-iframe-host', {
+        height: '100%',
+        width: '100%',
+        videoId: initialId,
+        playerVars: {
+          autoplay: 0,
+          controls: 1,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            ytPlayerReady = true;
+            try { ytPlayer.setVolume(currentVolume); } catch (e) {}
+            if (pendingPlayYtId) {
+              ytPlayer.loadVideoById(pendingPlayYtId);
+              pendingPlayYtId = null;
+            }
+          },
+          onStateChange: (ev) => {
+            if (ev.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              updatePlayPauseUI();
+              startProgressLoop();
+              if (backgroundPlayEnabled && hasPremiumAccess()) startSilentKeepAlive();
+              updateMediaSessionMetadata(tracks[currentIndex]);
+            } else if (ev.data === YT.PlayerState.PAUSED) {
+              isPlaying = false;
+              updatePlayPauseUI();
+              updateMediaSessionMetadata(tracks[currentIndex]);
+            } else if (ev.data === YT.PlayerState.ENDED) {
+              if (repeatMode === 2) {
+                playTrackByIndex(currentIndex);
+              } else {
+                nextTrack();
+              }
+            }
+          }
+        }
+      });
+    };
+
+    function formatTimeSec(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function startProgressLoop() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        const t = tracks[currentIndex];
+        let cur = elapsedSec;
+        let dur = t?.durationSec || parseDurationToSec(t?.duration) || 240;
+        try {
+          if (ytPlayer && ytPlayerReady && typeof ytPlayer.getCurrentTime === 'function') {
+            cur = ytPlayer.getCurrentTime() || 0;
+            const ytDur = ytPlayer.getDuration();
+            if (ytDur > 0) dur = ytDur;
+          } else if (isPlaying) {
+            elapsedSec = Math.min(dur, elapsedSec + 1);
+            cur = elapsedSec;
+          }
+        } catch (e) {}
+        const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+        const fill = document.getElementById('player-progress-fill');
+        const disp = document.getElementById('player-time-display');
+        if (fill) fill.style.width = `${pct}%`;
+        if (disp) disp.textContent = `${formatTimeSec(cur)} / ${formatTimeSec(dur)}`;
+      }, 1000);
+    }
+
+    function updatePlayPauseUI() {
+      const icon = document.getElementById('play-pause-icon');
+      const eqBars = document.getElementById('audio-eq-bars');
+      if (icon) icon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play ml-0.5';
+      if (eqBars) eqBars.classList.toggle('eq-paused', !isPlaying);
+    }
+
+    function playTrackByIndex(idx) {
+      if (idx < 0 || idx >= tracks.length) return;
+      currentIndex = idx;
+      const t = tracks[idx];
+      if (!t) return;
+      elapsedSec = 0;
+      loadTrackUI(t);
+      trackAnalyticsPlay(t.title);
+      isPlaying = true;
+      updatePlayPauseUI();
+      startProgressLoop();
+
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
+        ytPlayer.loadVideoById(t.ytId);
+        try { ytPlayer.setPlaybackRate(playbackSpeed); } catch (e) {}
+      } else {
+        pendingPlayYtId = t.ytId;
+      }
+
+      if (backgroundPlayEnabled && hasPremiumAccess()) startSilentKeepAlive();
+      updateMediaSessionMetadata(t);
+      renderPlayerQueue();
+      renderTrackLyrics(t);
+      renderTrackComments(t);
+      renderRelatedTracks(t);
+    }
+
+    function togglePlayPause() {
+      if (!tracks.length) return;
+      if (ytPlayer && ytPlayerReady) {
+        const state = ytPlayer.getPlayerState();
+        if (state === 1) {
+          ytPlayer.pauseVideo();
+          isPlaying = false;
+        } else {
+          ytPlayer.playVideo();
+          isPlaying = true;
+        }
+      } else {
+        playTrackByIndex(currentIndex);
+      }
+      updatePlayPauseUI();
+    }
+
+    function nextTrack() {
+      if (!tracks.length) return;
+      if (isShuffleOn) {
+        const rand = Math.floor(Math.random() * tracks.length);
+        playTrackByIndex(rand);
+        return;
+      }
+      const next = currentIndex + 1;
+      if (next >= tracks.length) {
+        if (repeatMode === 1) playTrackByIndex(0);
+        else showToast('Akhir daftar putar.');
+      } else {
+        playTrackByIndex(next);
+      }
+    }
+
+    function prevTrack() {
+      if (!tracks.length) return;
+      const prev = currentIndex - 1 < 0 ? tracks.length - 1 : currentIndex - 1;
+      playTrackByIndex(prev);
+    }
+
+    function seekTrackBar(event) {
+      const bar = event.currentTarget;
+      const rect = bar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const t = tracks[currentIndex];
+      let dur = t?.durationSec || parseDurationToSec(t?.duration) || 240;
+      try {
+        if (ytPlayer && ytPlayerReady) {
+          const ytDur = ytPlayer.getDuration();
+          if (ytDur > 0) dur = ytDur;
+          ytPlayer.seekTo(dur * ratio, true);
+        }
+      } catch (e) {}
+      elapsedSec = dur * ratio;
+      const fill = document.getElementById('player-progress-fill');
+      if (fill) fill.style.width = `${ratio * 100}%`;
+    }
+
+    function seekRelative(deltaSec) {
+      try {
+        if (ytPlayer && ytPlayerReady) {
+          const cur = ytPlayer.getCurrentTime() || 0;
+          ytPlayer.seekTo(Math.max(0, cur + deltaSec), true);
+        }
+      } catch (e) {}
+    }
+
+    function toggleShuffleMode() {
+      isShuffleOn = !isShuffleOn;
+      const btn = document.getElementById('shuffle-btn');
+      if (btn) btn.classList.toggle('text-brand', isShuffleOn);
+      showToast(isShuffleOn ? 'Mode Acak: Aktif' : 'Mode Acak: Nonaktif');
+    }
+
+    function cycleRepeatMode() {
+      repeatMode = (repeatMode + 1) % 3;
+      const btn = document.getElementById('repeat-btn');
+      const badge = document.getElementById('repeat-one-badge');
+      if (btn) btn.classList.toggle('text-brand', repeatMode > 0);
+      if (badge) badge.classList.toggle('hidden', repeatMode !== 2);
+      const labels = ['Ulangi: Off', 'Ulangi: Semua Lagu', 'Ulangi: 1 Lagu'];
+      showToast(labels[repeatMode]);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      try {
+        if (ytPlayer && ytPlayerReady) {
+          if (isMuted) ytPlayer.mute();
+          else ytPlayer.unMute();
+        }
+      } catch (e) {}
+      const icon = document.getElementById('volume-icon');
+      if (icon) icon.className = isMuted ? 'fa-solid fa-volume-xmark text-xs text-rose-500' : 'fa-solid fa-volume-high text-xs';
+    }
+
+    function setVolumeLevel(val) {
+      currentVolume = parseInt(val, 10) || 0;
+      isMuted = currentVolume === 0;
+      try {
+        if (ytPlayer && ytPlayerReady) {
+          ytPlayer.setVolume(currentVolume);
+          if (currentVolume > 0) ytPlayer.unMute();
+        }
+      } catch (e) {}
+      const icon = document.getElementById('volume-icon');
+      if (icon) icon.className = currentVolume === 0 ? 'fa-solid fa-volume-xmark text-xs' : currentVolume < 50 ? 'fa-solid fa-volume-low text-xs' : 'fa-solid fa-volume-high text-xs';
+    }
+
+    function playAllTracks() {
+      if (!tracks.length) return;
+      isShuffleOn = false;
+      playTrackByIndex(0);
+      togglePlayerModal(true);
+    }
+
+    function shuffleAndPlay() {
+      if (!tracks.length) return;
+      isShuffleOn = true;
+      document.getElementById('shuffle-btn')?.classList.add('text-brand');
+      playTrackByIndex(Math.floor(Math.random() * tracks.length));
+      togglePlayerModal(true);
+    }
+
+    function togglePlayerModal(open) {
+      const modal = document.getElementById('player-modal');
+      if (!modal) return;
+      if (open) {
+        modal.classList.remove('bg-alive-hidden');
+        document.body.classList.add('overflow-hidden');
+        renderPlayerQueue();
+        renderEqAndMixerUI();
+      } else {
+        modal.classList.add('bg-alive-hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    function setPlayerMode(mode) {
+      if (mode === 'audio' && !hasPremiumAccess()) {
+        // Mode Audio tetap bisa dibuka, tapi beri info keunggulan Premium untuk Background Play
+        showToast('Mode Lagu aktif! Upgrade ke Premium untuk tetap memutar saat layar mati.');
+      }
+      playerMode = mode;
+      const vStage = document.getElementById('video-stage');
+      const aStage = document.getElementById('audio-stage');
+      const btnA = document.getElementById('mode-btn-audio');
+      const btnV = document.getElementById('mode-btn-video');
+      if (mode === 'audio') {
+        vStage?.classList.add('w-0', 'h-0', 'opacity-0', 'pointer-events-none', 'absolute');
+        aStage?.classList.remove('hidden');
+        aStage?.classList.add('flex');
+        if (btnA) btnA.className = 'px-3 py-1 rounded-full bg-brand text-white transition';
+        if (btnV) btnV.className = 'px-3 py-1 rounded-full transition';
+      } else {
+        vStage?.classList.remove('w-0', 'h-0', 'opacity-0', 'pointer-events-none', 'absolute');
+        aStage?.classList.add('hidden');
+        aStage?.classList.remove('flex');
+        if (btnV) btnV.className = 'px-3 py-1 rounded-full bg-brand text-white transition';
+        if (btnA) btnA.className = 'px-3 py-1 rounded-full transition';
+      }
+    }
+
+    function switchPlayerSideTab(tab) {
+      ['next', 'lyrics', 'comments', 'related', 'eq'].forEach(t => {
+        document.getElementById(`side-panel-${t}`)?.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.side-tab-btn').forEach(btn => {
+        const active = btn.dataset.sideTab === tab;
+        btn.className = `side-tab-btn px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition ${active ? 'border-brand text-white' : 'border-transparent text-slate-400 hover:text-white'}`;
+      });
+      if (tab === 'eq') renderEqAndMixerUI();
+      if (tab === 'next') renderPlayerQueue();
+      if (tab === 'lyrics') renderTrackLyrics(tracks[currentIndex]);
+      if (tab === 'comments') renderTrackComments(tracks[currentIndex]);
+      if (tab === 'related') renderRelatedTracks(tracks[currentIndex]);
+    }
+
+    function renderPlayerQueue() {
+      const listEl = document.getElementById('player-queue-list');
+      const chipsEl = document.getElementById('queue-filter-chips');
+      if (chipsEl) {
+        const qFilters = ['Semua', 'Dangdut', 'Ska', 'Remix & DJ', 'Indie & Rock', 'Pop & Santai'];
+        chipsEl.innerHTML = qFilters.map(f => `
+          <button onclick="currentQueueFilter='${f}'; renderPlayerQueue()" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${currentQueueFilter === f ? 'bg-white text-slate-900' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${f}</button>
+        `).join('');
+      }
+      if (!listEl) return;
+      let qList = filterLongTracksOnly(tracks);
+      if (currentQueueFilter !== 'Semua') {
+        qList = qList.filter(t => (t.genre || '').toLowerCase().includes(currentQueueFilter.toLowerCase()));
+      }
+      listEl.innerHTML = qList.slice(0, 25).map(t => {
+        const idx = tracks.findIndex(x => x.ytId === t.ytId);
+        const active = idx === currentIndex;
+        return `
+          <div onclick="playTrackByIndex(${idx})" class="flex items-center gap-2.5 p-2 rounded-xl cursor-pointer transition ${active ? 'bg-brand/25 border border-brand/40' : 'hover:bg-white/10'}">
+            <img src="${t.cover}" alt="${t.title}" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold truncate ${active ? 'text-sky-300' : 'text-white'}">${t.title}</p>
+              <p class="text-[10px] text-slate-400 truncate">${t.artist} • ${t.duration || '--:--'}</p>
+            </div>
+            ${active ? '<i class="fa-solid fa-volume-high text-brand-light text-xs"></i>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTrackLyrics(t) {
+      const el = document.getElementById('player-lyrics-content');
+      if (!el || !t) return;
+      el.textContent = `♪ ${t.title}\nArtis: ${t.artist}\nGenre: ${t.genre || 'Musik'}\n\n[Intro]\nAlunan nada mulai mengalun lembut...\nNikmati kualitas audio jernih di Gandex.\n\n[Verse]\nBiarkan irama menemani setiap langkahmu,\nDari pagi cerah hingga malam yang tenang.\nTetap putar di belakang layar tanpa henti,\nBersama koleksi pilihan terbaik Nusantara.\n\n(Tips: Lirik sinkronisasi otomatis dapat ditambahkan dari Panel Admin atau sumber lirik eksternal.)`;
+    }
+
+    function renderTrackComments(t) {
+      const el = document.getElementById('player-comments-list');
+      if (!el || !t) return;
+      const list = trackComments[t.ytId] || [
+        { user: 'Penggemar Gandex', text: 'Lagunya enak banget buat nemenin kerja & santai!', time: 'Baru saja' }
+      ];
+      el.innerHTML = list.map(c => `
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+            <span class="font-bold text-sky-300">${c.user}</span>
+            <span>${c.time}</span>
+          </div>
+          <p class="text-xs text-slate-200">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function addTrackComment() {
+      const inp = document.getElementById('comment-input');
+      const text = (inp?.value || '').trim();
+      const t = tracks[currentIndex];
+      if (!text || !t) return;
+      trackComments[t.ytId] = trackComments[t.ytId] || [];
+      const badge = userPlan === 'pro' ? ' [PRO]' : userPlan === 'premium' ? ' [PREMIUM]' : '';
+      trackComments[t.ytId].unshift({
+        user: `Anda${badge}`,
+        text,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      });
+      localStorage.setItem('gandex_comments', JSON.stringify(trackComments));
+      inp.value = '';
+      renderTrackComments(t);
+      showToast('Komentar ditambahkan.');
+    }
+
+    function renderRelatedTracks(t) {
+      const el = document.getElementById('player-related-list');
+      if (!el || !t) return;
+      const related = filterLongTracksOnly(tracks).filter(x => x.ytId !== t.ytId).slice(0, 10);
+      el.innerHTML = related.map(r => {
+        const idx = tracks.findIndex(x => x.ytId === r.ytId);
+        return `
+          <div onclick="playTrackByIndex(${idx})" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/10 cursor-pointer transition">
+            <img src="${r.cover}" class="w-12 h-9 rounded-lg object-cover shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold truncate text-white">${r.title}</p>
+              <p class="text-[10px] text-slate-400 truncate">${r.artist} • ${r.genre}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEqAndMixerUI() {
+      const eqEl = document.getElementById('eq-bands-container');
+      if (eqEl) {
+        eqEl.innerHTML = EQ_BANDS.map((label, i) => `
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-[9px] font-mono text-sky-300" id="eq-val-${i}">${eqGains[i] > 0 ? '+' : ''}${eqGains[i]}</span>
+            <input type="range" min="-12" max="12" value="${eqGains[i]}" oninput="updateEqBand(${i}, this.value)" class="eq-slider" />
+            <span class="text-[9px] text-slate-400 font-bold">${label}</span>
+          </div>
+        `).join('');
+      }
+      const mixEl = document.getElementById('mixer-controls');
+      if (mixEl) {
+        const items = [
+          { key: 'bass', label: 'Bass Boost' },
+          { key: 'stereo', label: '3D Surround / Stereo' },
+          { key: 'reverb', label: 'Hall Reverb' },
+          { key: 'vocal', label: 'Vocal Clarity' },
+          { key: 'preamp', label: 'Pre-Amp Gain' }
+        ];
+        mixEl.innerHTML = items.map(it => `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-300 font-semibold">${it.label}</span>
+              <span class="text-sky-300 font-mono" id="mix-val-${it.key}">${mixerState[it.key] ?? 50}%</span>
+            </div>
+            <input type="range" min="0" max="100" value="${mixerState[it.key] ?? 50}" oninput="updateMixerParam('${it.key}', this.value)" class="w-full accent-sky-500 cursor-pointer h-1.5" />
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateEqBand(idx, val) {
+      eqGains[idx] = parseInt(val, 10) || 0;
+      localStorage.setItem('gandex_eq_12', JSON.stringify(eqGains));
+      const lbl = document.getElementById(`eq-val-${idx}`);
+      if (lbl) lbl.textContent = `${eqGains[idx] > 0 ? '+' : ''}${eqGains[idx]}`;
+    }
+
+    function applyEqPreset(preset) {
+      if (preset === 'studio_pro' && !requirePlan('pro', 'Preset EQ Hi-Res Studio Pro')) return;
+      if (!EQ_PRESETS[preset]) return;
+      eqGains = [...EQ_PRESETS[preset]];
+      localStorage.setItem('gandex_eq_12', JSON.stringify(eqGains));
+      renderEqAndMixerUI();
+      showToast(`Preset EQ diterapkan: ${preset.toUpperCase()}`);
+    }
+
+    function updateMixerParam(key, val) {
+      mixerState[key] = parseInt(val, 10) || 0;
+      localStorage.setItem('gandex_mixer', JSON.stringify(mixerState));
+      const lbl = document.getElementById(`mix-val-${key}`);
+      if (lbl) lbl.textContent = `${mixerState[key]}%`;
+    }
+
+    // =========================================================================
+    // LIKES, DISLIKES, SIDEBAR, CHANNEL DETAIL & ADMIN NAVIGATION
+    // =========================================================================
+    function toggleLikeById(ytId) {
+      if (!ytId) return;
+      const idx = likedIds.indexOf(ytId);
+      if (idx >= 0) {
+        likedIds.splice(idx, 1);
+        showToast('Dihapus dari Koleksi Favorit.');
+      } else {
+        likedIds.unshift(ytId);
+        showToast('Disimpan ke Koleksi Favorit!');
+      }
+      localStorage.setItem('gandex_likes', JSON.stringify(likedIds));
+      updateLibraryStats();
+      renderLibraryView();
+      updateCurrentLikeIcons();
+      renderAllShelves();
+      renderQuickPicks();
+    }
+
+    function toggleLikeCurrent() {
+      const t = tracks[currentIndex];
+      if (t) toggleLikeById(t.ytId);
+    }
+
+    function toggleDislikeCurrent() {
+      const t = tracks[currentIndex];
+      if (!t) return;
+      const idx = dislikedIds.indexOf(t.ytId);
+      if (idx >= 0) dislikedIds.splice(idx, 1);
+      else dislikedIds.push(t.ytId);
+      localStorage.setItem('gandex_dislikes', JSON.stringify(dislikedIds));
+      updateCurrentLikeIcons();
+      showToast(idx >= 0 ? 'Batal tidak suka.' : 'Ditandai tidak suka.');
+    }
+
+    function updateCurrentLikeIcons() {
+      const t = tracks[currentIndex];
+      if (!t) return;
+      const isLiked = likedIds.includes(t.ytId);
+      const isDisliked = dislikedIds.includes(t.ytId);
+      const lIcon = document.getElementById('like-btn-icon');
+      const dIcon = document.getElementById('dislike-btn-icon');
+      if (lIcon) lIcon.className = isLiked ? 'fa-solid fa-heart text-xs text-rose-500' : 'fa-regular fa-heart text-xs';
+      if (dIcon) dIcon.className = isDisliked ? 'fa-solid fa-thumbs-down text-xs text-brand' : 'fa-regular fa-thumbs-down text-xs text-slate-400';
+    }
+
+    function renderLibraryView() {
+      const el = document.getElementById('liked-tracks-list');
+      if (!el) return;
+      const list = tracks.filter(t => likedIds.includes(t.ytId));
+      el.innerHTML = list.length
+        ? list.map(trackRowHtml).join('')
+        : '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Belum ada lagu yang disukai. Klik ikon hati pada lagu untuk menyimpannya.</div>';
+    }
+
+    function toggleSidebar() {
+      if (window.innerWidth < 768) {
+        toggleMobileDrawer(true);
+        return;
+      }
+      const sb = document.getElementById('sidebar');
+      if (!sb) return;
+      const collapsed = sb.classList.toggle('sidebar-collapsed');
+      localStorage.setItem('gandex_sidebar_collapsed', collapsed ? '1' : '0');
+    }
+
+    function toggleMobileDrawer(open) {
+      const dr = document.getElementById('mobile-drawer');
+      if (!dr) return;
+      dr.classList.toggle('hidden', !open);
+    }
+
+    function openChannelView(chId) {
+      const ch = getChannel(chId);
+      const header = document.getElementById('channel-detail-header');
+      const listEl = document.getElementById('channel-detail-tracks');
+      if (header) {
+        header.innerHTML = `
+          <div class="rounded-3xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-sm">
+            <div class="h-36 sm:h-48 bg-slate-900 relative">
+              <img src="${ch.banner}" alt="${ch.name}" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-5 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <img src="${ch.avatar}" alt="${ch.name}" class="w-16 h-16 rounded-full border-4 border-white dark:border-navy-900 -mt-12 relative z-10 shadow-lg object-cover bg-slate-800" />
+                <div>
+                  <h2 class="text-xl font-extrabold">${ch.name}</h2>
+                  <p class="text-xs text-slate-500">${ch.handle || ''} • ${ch.subscribers} Subscribers • ${ch.genre}</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${ch.description || ''}</p>
+                </div>
+              </div>
+              <button onclick="switchView('home')" class="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      if (listEl) {
+        const chTracks = filterLongTracksOnly(tracks.filter(t => t.channelId === ch.id || (t.artist || '').toLowerCase().includes((ch.name || '').toLowerCase())));
+        listEl.innerHTML = chTracks.length
+          ? chTracks.map(trackRowHtml).join('')
+          : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-xs text-slate-500">Belum ada lagu dari channel ini.</div>';
+      }
+      switchView('channel');
+    }
+
+    function quickMoodSearch(mood) {
+      const inp = document.getElementById('global-search-input');
+      if (inp) inp.value = mood;
+      handleGlobalSearch();
+    }
+
+    function closeAdminLogin() {
+      const modal = document.getElementById('admin-login-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const inp = document.getElementById('admin-password-input');
+      const eye = document.getElementById('admin-pw-eye');
+      if (!inp) return;
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      if (eye) eye.className = isPw ? 'fa-solid fa-eye-slash text-xs' : 'fa-solid fa-eye text-xs';
+    }
+
+    function submitAdminLogin() {
+      const pw = document.getElementById('admin-password-input')?.value || '';
+      const err = document.getElementById('admin-login-error');
+      if (pw === ADMIN_PASSWORD_HASH) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem('gandex_admin_ok', '1');
+        if (err) err.classList.add('hidden');
+        closeAdminLogin();
+        switchView('admin');
+        switchAdminTab('analytics');
+        showToast('Berhasil masuk ke Dashboard Admin!');
+      } else {
+        if (err) {
+          err.textContent = 'Password salah. Gunakan password administrator yang benar.';
+          err.classList.remove('hidden');
+        }
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem('gandex_admin_ok');
+      switchView('home');
+      showToast('Logout Admin berhasil.');
+    }
+
+    function openSettingsShortcut() {
+      if (isAdminLoggedIn) {
+        switchView('admin');
+        switchAdminTab('settings');
+      } else {
+        openAdminEntry();
+      }
+    }
+
+    function switchAdminTab(tab) {
+      ['analytics', 'channels', 'tracks', 'columns', 'genres', 'settings'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`)?.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+        const active = btn.dataset.adminNav === tab;
+        btn.className = `admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-brand text-white shadow-blue-glow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'}`;
+      });
+      populateAdminSelects();
+      if (tab === 'analytics') renderAdminAnalytics();
+      if (tab === 'channels') renderAdminChannels();
+      if (tab === 'tracks') renderAdminTracks();
+      if (tab === 'columns') renderAdminColumns();
+      if (tab === 'genres') renderAdminGenres();
+      if (tab === 'settings') {
+        const keyInp = document.getElementById('yt-api-key-input');
+        if (keyInp) keyInp.value = ytApiKey;
+        const adEn = document.getElementById('setting-ads-enabled');
+        const adTi = document.getElementById('setting-ad-title');
+        const adLi = document.getElementById('setting-ad-link');
+        const adCo = document.getElementById('setting-ad-code');
+        if (adEn) adEn.checked = adConfig.enabled !== false;
+        if (adTi) adTi.value = adConfig.title || '';
+        if (adLi) adLi.value = adConfig.link || '';
+        if (adCo) adCo.value = adConfig.customHtml || '';
+      }
+    }
+
+    function renderAdminColumns() {
+      const el = document.getElementById('admin-columns-list');
+      if (!el) return;
+      el.innerHTML = customColumns.length
+        ? customColumns.map((col, i) => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10">
+            <div class="min-w-0">
+              <p class="font-bold text-sm truncate">${col.title}</p>
+              <p class="text-xs text-slate-500">Genre: ${col.genre || 'Semua'} • Layout: ${col.layout} • Limit: ${col.limit || 12}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="adminMoveColumn(${i}, -1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/10 text-xs"><i class="fa-solid fa-arrow-up"></i></button>
+              <button onclick="adminMoveColumn(${i}, 1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/10 text-xs"><i class="fa-solid fa-arrow-down"></i></button>
+              <button onclick="adminToggleColumn(${i})" class="px-2.5 h-8 rounded-lg text-xs font-bold ${col.enabled !== false ? 'bg-emerald-500/15 text-emerald-600' : 'bg-slate-200 text-slate-500'}">${col.enabled !== false ? 'Aktif' : 'Off'}</button>
+              <button onclick="adminDeleteColumn(${i})" class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>
+            </div>
+          </div>
+        `).join('')
+        : '<p class="text-xs text-slate-500">Belum ada kolom kustom ditambahkan.</p>';
+    }
+
+    // =========================================================================
+    // EXISTING CORE HELPERS & RENDERERS (DIPERTAHANKAN & DITINGKATKAN)
+    // =========================================================================
     function getMinDurationSec() {
       const saved = parseInt(localStorage.getItem('gandex_min_duration') || '150', 10);
       return Number.isFinite(saved) && saved >= 90 ? saved : 150;
@@ -956,7 +2237,7 @@
       if (iso) {
         return (parseInt(iso[1] || '0', 10) * 3600) +
                (parseInt(iso[2] || '0', 10) * 60) +
-               parseInt(iso[3] || '0', 10);
+               (parseInt(iso[3] || '0', 10));
       }
       const parts = str.split(':').map(n => parseInt(n, 10));
       if (parts.some(Number.isNaN)) return 0;
@@ -1009,7 +2290,7 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         toast.classList.add('opacity-0', 'pointer-events-none');
-      }, 2600);
+      }, 2800);
     }
 
     function setApiStatus(type, html) {
@@ -1053,6 +2334,7 @@
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== view);
       });
+      if (view === 'library') renderLibraryView();
       const isAdmin = view === 'admin';
       document.getElementById('public-sidebar-nav')?.classList.toggle('hidden', isAdmin);
       const adminNav = document.getElementById('admin-sidebar-nav');
@@ -1063,6 +2345,7 @@
       document.getElementById('mobile-public-nav')?.classList.toggle('hidden', isAdmin);
       document.getElementById('mobile-admin-nav')?.classList.toggle('hidden', !isAdmin);
       document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (!btn.dataset.nav) return;
         const active = btn.dataset.nav === view;
         btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'text-brand bg-brand/10' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'}`;
       });
@@ -1266,8 +2549,6 @@
           console.error('Search error:', err);
         }
       } else {
-        // Fallback otomatis ke Vercel Serverless Function /api/youtube (YOUTUBE_API_KEY)
-        // lalu ke /api/ytmusic jika /api/youtube belum tersedia
         try {
           const ytRes = await fetch(`/api/youtube?action=search&q=${encodeURIComponent(q)}&maxResults=16`);
           if (ytRes.ok) {
@@ -1287,40 +2568,10 @@
                 });
               localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
             }
-          } else {
-            const resp = await fetch(`/api/ytmusic?q=${encodeURIComponent(q)}&limit=16`);
-            if (resp.ok) {
-              const data = await resp.json();
-              if (data.ok && Array.isArray(data.tracks)) {
-                const pyResults = data.tracks
-                  .map(item => ({
-                    ytId: item.ytId,
-                    title: item.title || 'Tanpa Judul',
-                    artist: item.artist || 'YouTube Music',
-                    channelId: item.channelId || '',
-                    genre: autoCategorizeGenre(item.title || '', item.genre || 'Musik'),
-                    duration: item.duration || '04:00',
-                    durationSec: item.durationSec || 240,
-                    cover: item.cover || `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`
-                  }))
-                  .filter(t => !isShortTrack(t));
-
-                pyResults.forEach(yt => {
-                  if (!tracks.some(x => x.ytId === yt.ytId)) {
-                    tracks.push(yt);
-                    results.push(yt);
-                  }
-                });
-                localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
-              }
-            }
           }
-        } catch (err) {
-          console.error('Server search error:', err);
-        }
+        } catch (err) {}
       }
 
-      // Simpan riwayat pencarian ke localStorage agar bisa diklik ulang kapan saja
       try {
         let history = JSON.parse(localStorage.getItem('gandex_search_history') || '[]');
         history = [q, ...history.filter(item => item.toLowerCase() !== qLower)].slice(0, 10);
@@ -1379,7 +2630,7 @@
           { label: 'Total Pemutaran', val: analytics.totalPlays || 0, icon: 'fa-play' },
           { label: 'Total Pencarian', val: analytics.totalSearches || 0, icon: 'fa-magnifying-glass' },
           { label: 'Total Channel', val: channels.length, icon: 'fa-users' },
-          { label: 'Total Lagu', val: tracks.length, icon: 'fa-music' }
+          { label: 'Paket Aktif', val: userPlan.toUpperCase(), icon: 'fa-crown' }
         ].map(k => `
           <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10">
             <p class="text-xs text-slate-500 flex items-center gap-1.5"><i class="fa-solid ${k.icon} text-brand"></i> ${k.label}</p>
@@ -1653,28 +2904,6 @@
       showToast(`Cache dibersihkan (${before - tracks.length} video Shorts dihapus).`);
     }
 
-    function adminAddChannel() {
-      const name = document.getElementById('admin-ch-name').value.trim();
-      const handle = document.getElementById('admin-ch-handle').value.trim();
-      const genre = document.getElementById('admin-ch-genre').value.trim() || 'Pop & Santai';
-      if (!name || !handle) return showToast('Isi nama dan handle/ID channel.');
-      channels.push({
-        id: handle.replace('@', ''),
-        name,
-        handle,
-        genre,
-        subscribers: '-',
-        avatar: `https://placehold.co/160x160/0284C7/FFFFFF?text=${encodeURIComponent(name.slice(0, 2).toUpperCase())}`,
-        banner: `https://placehold.co/1200x360/0369A1/FFFFFF?text=${encodeURIComponent(name)}`,
-        description: `Channel pilihan ${genre}.`
-      });
-      localStorage.setItem('gandex_channels', JSON.stringify(channels));
-      renderAdminChannels();
-      renderChannels();
-      renderSidebarChannels();
-      showToast('Channel ditambahkan.');
-    }
-
     function renderAdminTracks() {
       const el = document.getElementById('admin-tracks-list');
       if (!el) return;
@@ -1751,6 +2980,11 @@
       const appName = document.getElementById('setting-app-name').value.trim() || 'Gandex';
       const brandEl = document.getElementById('brand-name-sidebar');
       if (brandEl) brandEl.textContent = appName;
+      const apiInput = document.getElementById('yt-api-key-input');
+      if (apiInput) {
+        ytApiKey = apiInput.value.trim();
+        localStorage.setItem('gandex_yt_api_key', ytApiKey);
+      }
       syncYouTubeChannels(true);
     }
 
@@ -1762,9 +2996,6 @@
       a.click();
     }
 
-    // =========================================================================
-    // HELPER: PLAYER, SHELVES, TRACK LISTS & ADMIN ENTRY
-    // =========================================================================
     function trackRowHtml(t) {
       const idx = tracks.findIndex(x => x.ytId === t.ytId);
       const isLiked = likedIds.includes(t.ytId);
@@ -1790,7 +3021,6 @@
     function renderAllShelves() {
       const longTracks = filterLongTracksOnly(tracks);
 
-      // Video musik untuk Anda (16:9 Carousel)
       const mvEl = document.getElementById('shelf-music-videos');
       if (mvEl) {
         mvEl.innerHTML = longTracks.slice(0, 12).map(t => {
@@ -1811,13 +3041,9 @@
         }).join('');
       }
 
-      // Lagu trending untuk kamu (32-item Horizontal Grid Carousel)
       const trEl = document.getElementById('shelf-trending-list');
-      if (trEl) {
-        trEl.innerHTML = longTracks.slice(0, 32).map(trackRowHtml).join('');
-      }
+      if (trEl) trEl.innerHTML = longTracks.slice(0, 32).map(trackRowHtml).join('');
 
-      // Rilis baru (Square Carousel)
       const nrEl = document.getElementById('shelf-new-releases');
       if (nrEl) {
         nrEl.innerHTML = longTracks.slice(0, 10).map(t => {
@@ -1834,7 +3060,6 @@
         }).join('');
       }
 
-      // Durasi panjang (Minimal 50 menit / 3000 detik)
       const ldEl = document.getElementById('shelf-long-duration');
       if (ldEl) {
         const veryLong = longTracks.filter(t => (t.durationSec || parseDurationToSec(t.duration)) >= 3000);
@@ -1843,7 +3068,6 @@
           : '<div class="col-span-full p-4 rounded-2xl bg-white/70 dark:bg-navy-900 border border-dashed border-slate-300 dark:border-white/15 text-xs text-slate-500">Belum ada mix berdurasi ≥ 50 menit. Sinkronkan YouTube API Key atau tambahkan lewat Panel Admin.</div>';
       }
 
-      // Lagu Tidur & Relaksasi
       const slEl = document.getElementById('shelf-sleep-music');
       if (slEl) {
         const sleepTracks = longTracks.filter(t => (t.genre || '').toLowerCase().includes('tidur') || /tidur|sleep|hujan|relaks/i.test(t.title || ''));
@@ -1968,47 +3192,18 @@
             });
           }
         } else {
-          // Sinkronisasi otomatis lewat Vercel /api/youtube (YOUTUBE_API_KEY)
-          // lalu fallback ke /api/ytmusic?action=trending
           const ytResp = await fetch('/api/youtube?action=trending&maxResults=25');
           if (ytResp.ok) {
             const ytData = await ytResp.json();
             if (ytData.ok && Array.isArray(ytData.tracks)) {
               ytData.tracks.forEach(item => {
                 if (!item.ytId || tracks.some(x => x.ytId === item.ytId)) return;
-                const tr = {
-                  ...item,
-                  genre: autoCategorizeGenre(item.title || '', 'Trending')
-                };
+                const tr = { ...item, genre: autoCategorizeGenre(item.title || '', 'Trending') };
                 if (!isShortTrack(tr)) {
                   tracks.unshift(tr);
                   added++;
                 }
               });
-            }
-          } else {
-            const resp = await fetch('/api/ytmusic?action=trending&limit=24');
-            if (resp.ok) {
-              const data = await resp.json();
-              if (data.ok && Array.isArray(data.tracks)) {
-                data.tracks.forEach(item => {
-                  if (!item.ytId || tracks.some(x => x.ytId === item.ytId)) return;
-                  const tr = {
-                    ytId: item.ytId,
-                    title: item.title || 'Tanpa Judul',
-                    artist: item.artist || 'YouTube Music',
-                    channelId: item.channelId || '',
-                    genre: autoCategorizeGenre(item.title || '', 'Trending'),
-                    duration: item.duration || '04:00',
-                    durationSec: item.durationSec || 240,
-                    cover: item.cover || `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`
-                  };
-                  if (!isShortTrack(tr)) {
-                    tracks.unshift(tr);
-                    added++;
-                  }
-                });
-              }
             }
           }
         }
@@ -2026,9 +3221,6 @@
       }
     }
 
-    // =========================================================================
-    // INIT
-    // =========================================================================
     function updateLibraryStats() {
       const el = document.getElementById('library-stats');
       if (el) el.textContent = `${likedIds.length} Lagu Disukai`;
@@ -2036,14 +3228,30 @@
 
     function loadTrackUI(t) {
       if (!t) return;
+      const art = t.cover || `https://i.ytimg.com/vi/${t.ytId}/hqdefault.jpg`;
       const thumb = document.getElementById('player-thumb');
       const title = document.getElementById('player-title');
       const artist = document.getElementById('player-artist');
-      if (thumb) thumb.src = t.cover || `https://i.ytimg.com/vi/${t.ytId}/hqdefault.jpg`;
+      const mTitle = document.getElementById('modal-track-title');
+      const mArtist = document.getElementById('modal-track-artist');
+      const aCover = document.getElementById('audio-cover');
+      const aTitle = document.getElementById('audio-title');
+      const aArtist = document.getElementById('audio-artist');
+      if (thumb) thumb.src = art;
       if (title) title.textContent = t.title || 'Pilih lagu untuk mulai';
       if (artist) artist.textContent = t.artist || 'Gandex Music';
+      if (mTitle) mTitle.textContent = t.title || 'Memutar...';
+      if (mArtist) mArtist.textContent = t.artist || 'Gandex Music';
+      if (aCover) aCover.src = art;
+      if (aTitle) aTitle.textContent = t.title || '';
+      if (aArtist) aArtist.textContent = t.artist || '';
+      updateCurrentLikeIcons();
+      updateMediaSessionMetadata(t);
     }
 
+    // =========================================================================
+    // INIT
+    // =========================================================================
     (function init() {
       if (localStorage.getItem('gandex_theme') === 'dark') {
         document.documentElement.classList.add('dark');
@@ -2055,6 +3263,8 @@
       tracks = filterLongTracksOnly(tracks);
       localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
 
+      updatePlanUI();
+      updateBgPlayUI();
       renderCategoryChips();
       renderMoodChips();
       renderSidebarChannels();
@@ -2071,7 +3281,6 @@
       if (savedIcon) applyAppIcon(savedIcon);
       if (tracks.length > 0) safeLoadTrack(0);
 
-      // Paksa sinkronisasi otomatis ke /api/youtube saat cache kosong (Incognito/browser baru)
       if (shouldAutoSyncDaily() || tracks.length <= DEFAULT_TRACKS.length) {
         syncYouTubeChannels(false);
       } else {
