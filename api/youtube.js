@@ -1,16 +1,9 @@
 /**
  * Cloudflare Pages Function untuk YouTube Data API v3.
- * Lokasi file wajib: functions/api/youtube.js
+ * Lokasi wajib: functions/api/youtube.js
  * Otomatis aktif di endpoint: /api/youtube
  *
- * Cara setting di Cloudflare Pages:
- * 1. Buka Project -> Settings -> Environment Variables
- * 2. Tambahkan variable: YOUTUBE_API_KEY = (API Key YouTube Anda)
- * 3. Save & lakukan Redeploy.
- *
- * Endpoint:
- * - /api/youtube?action=trending&maxResults=25
- * - /api/youtube?action=search&q=kata_kunci&maxResults=16
+ * Membaca Secret Variable: env.YOUTUBE_API_KEY
  */
 
 const corsHeaders = {
@@ -50,7 +43,7 @@ export async function onRequestGet(context) {
     return jsonResponse(
       {
         ok: false,
-        error: 'Environment Variable YOUTUBE_API_KEY belum diatur di Cloudflare Pages.'
+        error: 'Secret Variable YOUTUBE_API_KEY belum diatur di Cloudflare Pages (Settings -> Environment variables).'
       },
       500
     );
