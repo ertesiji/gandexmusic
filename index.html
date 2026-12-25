@@ -1683,9 +1683,13 @@
 
     function playTrackByIndex(idx) {
       if (idx < 0 || idx >= tracks.length) return;
-      currentIndex = idx;
       const t = tracks[idx];
       if (!t) return;
+      if (isShortTrack(t)) {
+        showToast('Pemutaran diblokir: hanya lagu berdurasi minimal 2 menit yang diizinkan.');
+        return;
+      }
+      currentIndex = idx;
       elapsedSec = 0;
       loadTrackUI(t);
       trackAnalyticsPlay(t.title);
