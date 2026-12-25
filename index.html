@@ -1730,22 +1730,30 @@
 
     function nextTrack() {
       if (!tracks.length) return;
-      if (isShuffleOn) {
-        const rand = Math.floor(Math.random() * tracks.length);
-        playTrackByIndex(rand);
+      if (searchQueueIds.length) {
+        if (isShuffleOn) searchQueuePosition = Math.floor(Math.random() * searchQueueIds.length);
+        else searchQueuePosition++;
+        if (searchQueuePosition >= searchQueueIds.length) {
+          if (repeatMode === 1) searchQueuePosition = 0;
+          else { searchQueuePosition = searchQueueIds.length - 1; showToast('Akhir antrian pencarian.'); return; }
+        }
+        const idx = tracks.findIndex(t => t.ytId === searchQueueIds[searchQueuePosition]);
+        if (idx >= 0) playTrackByIndex(idx);
         return;
       }
+      if (isShuffleOn) { playTrackByIndex(Math.floor(Math.random() * tracks.length)); return; }
       const next = currentIndex + 1;
-      if (next >= tracks.length) {
-        if (repeatMode === 1) playTrackByIndex(0);
-        else showToast('Akhir daftar putar.');
-      } else {
-        playTrackByIndex(next);
-      }
+      if (next >= tracks.length) { if (repeatMode === 1) playTrackByIndex(0); else showToast('Akhir daftar putar.'); }
+      else playTrackByIndex(next);
     }
 
     function prevTrack() {
       if (!tracks.length) return;
+      if (searchQueueIds.length) {
+        searchQueuePosition = Math.max(0, searchQueuePosition - 1);
+        const idx = tracks.findIndex(t => t.ytId === searchQueueIds[searchQueuePosition]);
+        if (idx >= 0) playTrackByIndex(idx); return;
+      }
       const prev = currentIndex - 1 < 0 ? tracks.length - 1 : currentIndex - 1;
       playTrackByIndex(prev);
     }
