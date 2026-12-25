@@ -1,0 +1,7 @@
+api/
+cloudflare/
+.github/
+README.md
+requirements.txt
+wrangler.toml
+.assetsignore
