@@ -1182,6 +1182,8 @@
     let eqGains = JSON.parse(localStorage.getItem('gandex_eq_12') || '[0,0,0,0,0,0,0,0,0,0,0,0]');
     let mixerState = JSON.parse(localStorage.getItem('gandex_mixer') || '{"bass":50,"stereo":50,"reverb":20,"vocal":55,"preamp":70,"balance":50}');
     let currentQueueFilter = 'Semua';
+    let searchQueueIds = [];
+    let searchQueuePosition = -1;
     let progressTimer = null;
     let elapsedSec = 0;
     const EQ_BANDS = ['32', '64', '125', '250', '500', '1K', '2K', '4K', '6K', '8K', '12K', '16K'];
@@ -2586,7 +2588,7 @@
 
       if (ytApiKey) {
         try {
-          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=16&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytApiKey)}`;
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=50&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytApiKey)}`;
           const resp = await fetch(url);
           const data = await resp.json();
           if (data.items && Array.isArray(data.items)) {
@@ -2617,7 +2619,7 @@
         }
       } else {
         try {
-          const ytRes = await fetch(`/api/youtube?action=search&q=${encodeURIComponent(q)}&maxResults=16`);
+          const ytRes = await fetch(`/api/youtube?action=search&q=${encodeURIComponent(q)}&maxResults=50`);
           if (ytRes.ok) {
             const ytData = await ytRes.json();
             if (ytData.ok && Array.isArray(ytData.tracks)) {
@@ -2645,14 +2647,37 @@
         localStorage.setItem('gandex_search_history', JSON.stringify(history));
       } catch (e) {}
 
-      if (summaryEl) summaryEl.textContent = `Ditemukan ${results.length} hasil untuk "${q}" (tersimpan otomatis di aplikasi).`;
+      window.gandexLastSearchResults = results.filter(t => t && t.ytId && !isShortTrack(t));
+      if (summaryEl) summaryEl.textContent = `Ditemukan ${window.gandexLastSearchResults.length} hasil untuk "${q}" (lagu minimal 2 menit).`;
       if (resEl) {
-        resEl.innerHTML = results.length
-          ? results.map(trackRowHtml).join('')
+        resEl.innerHTML = window.gandexLastSearchResults.length
+          ? `<div class="col-span-full flex flex-wrap items-center gap-2 mb-2">
+              <button onclick="playAllSearchResults()" class="px-4 py-2 rounded-full bg-brand text-white text-xs font-bold"><i class="fa-solid fa-play mr-1"></i> Putar Semua (${window.gandexLastSearchResults.length})</button>
+              <button onclick="addSearchResultsToQueue()" class="px-4 py-2 rounded-full border border-brand text-brand text-xs font-bold"><i class="fa-solid fa-list-ul mr-1"></i> Tambahkan Semua ke Antrian</button>
+            </div>${window.gandexLastSearchResults.map(trackRowHtml).join('')}`
           : '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-dashed text-sm text-slate-500">Tidak ada lagu ditemukan untuk kata kunci tersebut.</div>';
       }
     }
 
+    function addSearchResultsToQueue() {
+      const results = (window.gandexLastSearchResults || []).filter(t => t && t.ytId && !isShortTrack(t));
+      if (!results.length) return showToast('Belum ada hasil pencarian yang bisa dimasukkan ke antrian.');
+      const known = new Set(searchQueueIds); let added = 0;
+      results.forEach(t => { if (!tracks.some(x => x.ytId === t.ytId)) tracks.push(t); if (!known.has(t.ytId)) { searchQueueIds.push(t.ytId); known.add(t.ytId); added++; } });
+      localStorage.setItem('gandex_tracks', JSON.stringify(tracks)); renderPlayerQueue();
+      showToast(added ? `${added} lagu ditambahkan ke antrian.` : 'Semua lagu sudah ada di antrian.');
+    }
+
+    function playAllSearchResults() {
+      const results = (window.gandexLastSearchResults || []).filter(t => t && t.ytId && !isShortTrack(t));
+      if (!results.length) return showToast('Tidak ada lagu yang dapat diputar.');
+      searchQueueIds = results.map(t => t.ytId); searchQueuePosition = 0; isShuffleOn = false;
+      results.forEach(t => { if (!tracks.some(x => x.ytId === t.ytId)) tracks.push(t); });
+      localStorage.setItem('gandex_tracks', JSON.stringify(tracks));
+      const idx = tracks.findIndex(t => t.ytId === searchQueueIds[0]);
+      if (idx >= 0) playTrackByIndex(idx); togglePlayerModal(true);
+      showToast(`${searchQueueIds.length} lagu hasil pencarian siap diputar.`);
+    }
     function trackAnalyticsPlay(title) {
       if (!title) return;
       analytics.plays = analytics.plays || {};
