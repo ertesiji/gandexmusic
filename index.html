@@ -748,6 +748,7 @@
           <div id="yt-iframe-host" class="w-full h-full"></div>
         </div>
         <div id="audio-stage" class="hidden flex-col items-center text-center">
+          <audio id="gandex-html-audio" preload="metadata" crossorigin="anonymous"></audio>
           <img id="audio-cover" src="" alt="Cover" class="w-56 h-56 sm:w-80 sm:h-80 rounded-2xl object-cover shadow-blue-glow border border-white/15 mb-6" />
           <div id="audio-eq-bars" class="flex items-end gap-1.5 h-8 mb-4 eq-paused">
             <span class="eq-bar w-1.5 rounded-full bg-brand-light"></span>
@@ -818,6 +819,7 @@
 
           <!-- Tab: Equalizer 12 Band & Sound Mixer -->
           <div id="side-panel-eq" class="hidden space-y-4">
+<div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2"><div class="flex justify-between gap-2"><span class="text-xs font-bold">Sumber Audio Hybrid</span><span id="dsp-status" class="text-[10px] text-amber-300">YouTube • DSP tidak tersedia</span></div><div class="flex gap-2"><button onclick="setHybridSource('youtube')" class="px-3 py-1.5 rounded-full bg-brand text-white text-[10px] font-bold">YouTube</button><button onclick="setHybridSource('html5')" class="px-3 py-1.5 rounded-full bg-white/10 text-white text-[10px] font-bold">HTML5 + DSP</button></div><label class="block text-[10px] text-slate-400">URL audio langsung untuk lagu ini</label><div class="flex gap-2"><input id="hybrid-audio-url" type="url" placeholder="https://domain.com/audio.mp3" class="min-w-0 flex-1 px-3 py-2 rounded-lg bg-black/30 border border-white/10 text-xs text-white outline-none"/><button onclick="saveCurrentAudioSource()" class="px-3 py-2 rounded-lg bg-brand text-white text-[10px] font-bold">Simpan</button></div><p class="text-[10px] text-slate-400">Gunakan file audio yang Anda miliki/berizin. URL YouTube bukan URL audio langsung.</p></div>
             <div>
               <div class="flex items-center justify-between mb-2">
                 <h4 class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-wave-square text-brand-light"></i> Equalizer 12-Band <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500 text-white">PRO</span></h4>
@@ -1714,7 +1716,9 @@
       updatePlayPauseUI();
       startProgressLoop();
 
-      if (ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
+      if(hybridSource==='html5'&&trackAudioSources[t.ytId]){const a=document.getElementById('gandex-html-audio');if(initAudioDSP()&&a){a.src=trackAudioSources[t.ytId];a.load();dspContext.resume().then(()=>a.play()).catch(e=>showToast('Audio HTML5 gagal: '+e.message));}}
+      else if (ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
+        if(hybridSource==='html5'){hybridSource='youtube';localStorage.setItem('gandex_hybrid_source','youtube');}
         ytPlayer.loadVideoById(t.ytId);
         try { ytPlayer.setPlaybackRate(playbackSpeed); } catch (e) {}
       } else {
@@ -1730,6 +1734,7 @@
     }
 
     function togglePlayPause() {
+      if(hybridSource==='html5'){const a=document.getElementById('gandex-html-audio');if(a){if(a.paused)a.play().catch(()=>showToast('Audio gagal dilanjutkan.'));else a.pause();}return;}
       if (!tracks.length) return;
       if (ytPlayer && ytPlayerReady) {
         const state = ytPlayer.getPlayerState();
@@ -1833,6 +1838,7 @@
 
     function setVolumeLevel(val) {
       currentVolume = parseInt(val, 10) || 0;
+      const htmlAudio=document.getElementById('gandex-html-audio');if(htmlAudio)htmlAudio.volume=currentVolume/100;
       isMuted = currentVolume === 0;
       try {
         if (ytPlayer && ytPlayerReady) {
@@ -2016,6 +2022,7 @@
           </div>
         `).join('');
       }
+      const ti=tracks[currentIndex],urlInput=document.getElementById('hybrid-audio-url');if(urlInput)urlInput.value=ti?trackAudioSources[ti.ytId]||'':'';
       const mixEl = document.getElementById('mixer-controls');
       if (mixEl) {
         const items = [
@@ -2037,8 +2044,17 @@
       }
     }
 
+    const DSP_BANDS=[32,50,100,160,250,400,630,1000,1600,2500,6300,16000];
+    let dspContext=null,dspFilters=[],dspSource=null,dspPreamp=null,dspBass=null,dspReverb=null,dspDry=null,dspWet=null;
+    let hybridSource=localStorage.getItem('gandex_hybrid_source')||'youtube';
+    let trackAudioSources=JSON.parse(localStorage.getItem('gandex_audio_sources')||'{}');
+    function initAudioDSP(){const a=document.getElementById('gandex-html-audio');if(!a)return false;if(dspContext)return true;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio API tidak didukung');dspContext=new C();dspSource=dspContext.createMediaElementSource(a);dspPreamp=dspContext.createGain();dspBass=dspContext.createBiquadFilter();dspBass.type='lowshelf';dspBass.frequency.value=110;dspFilters=DSP_BANDS.map(freq=>{const f=dspContext.createBiquadFilter();f.type='peaking';f.frequency.value=freq;f.Q.value=1.15;return f;});dspReverb=dspContext.createConvolver();dspDry=dspContext.createGain();dspWet=dspContext.createGain();const len=Math.floor(dspContext.sampleRate*1.4),buf=dspContext.createBuffer(2,len,dspContext.sampleRate);for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);}dspReverb.buffer=buf;dspSource.connect(dspPreamp);dspPreamp.connect(dspBass);let n=dspBass;dspFilters.forEach(f=>{n.connect(f);n=f;});n.connect(dspDry);dspDry.connect(dspContext.destination);n.connect(dspReverb);dspReverb.connect(dspWet);dspWet.connect(dspContext.destination);applyAudioDSP();return true;}catch(e){showToast('DSP gagal: '+e.message);return false;}}
+    function applyAudioDSP(){if(!dspContext)return;const t=dspContext.currentTime;dspFilters.forEach((f,i)=>f.gain.setTargetAtTime(Number(eqGains[i]||0),t,.025));dspBass.gain.setTargetAtTime((Number(mixerState.bass??50)-50)*.24,t,.03);dspPreamp.gain.setTargetAtTime(Math.pow(10,((Number(mixerState.preamp??50)-50)*.18)/20),t,.03);const wet=Number(mixerState.reverb??0)/100*.38;dspDry.gain.setTargetAtTime(1-wet*.3,t,.03);dspWet.gain.setTargetAtTime(wet,t,.03);const v=Number(mixerState.vocal??50);dspFilters[7].gain.setTargetAtTime((v-50)*.08,t,.03);dspFilters[8].gain.setTargetAtTime((v-50)*.12,t,.03);dspFilters[9].gain.setTargetAtTime((v-50)*.07,t,.03);}
+    function saveCurrentAudioSource(){const t=tracks[currentIndex],url=(document.getElementById('hybrid-audio-url')?.value||'').trim();if(!t)return showToast('Pilih lagu dahulu.');try{const u=new URL(url);if(!['https:','http:'].includes(u.protocol))throw 0;}catch(_){return showToast('URL audio tidak valid.');}trackAudioSources[t.ytId]=url;localStorage.setItem('gandex_audio_sources',JSON.stringify(trackAudioSources));showToast('URL audio tersimpan.');}
+    async function setHybridSource(mode){const t=tracks[currentIndex],a=document.getElementById('gandex-html-audio'),s=document.getElementById('dsp-status');if(mode==='html5'){const url=t&&trackAudioSources[t.ytId];if(!url)return showToast('Simpan URL audio langsung untuk lagu ini terlebih dahulu.');if(!initAudioDSP())return;try{a.src=url;a.load();await dspContext.resume();await a.play();if(ytPlayer?.pauseVideo)ytPlayer.pauseVideo();hybridSource='html5';if(s)s.textContent='HTML5 aktif • DSP aktif';}catch(e){showToast('Audio gagal diputar: '+e.message);return;}}else{a?.pause();hybridSource='youtube';if(ytPlayer?.playVideo)ytPlayer.playVideo();if(s)s.textContent='YouTube • DSP tidak tersedia';}localStorage.setItem('gandex_hybrid_source',hybridSource);}
     function updateEqBand(idx, val) {
       eqGains[idx] = parseInt(val, 10) || 0;
+      applyAudioDSP();
       localStorage.setItem('gandex_eq_12', JSON.stringify(eqGains));
       const lbl = document.getElementById(`eq-val-${idx}`);
       if (lbl) lbl.textContent = `${eqGains[idx] > 0 ? '+' : ''}${eqGains[idx]}`;
@@ -2055,6 +2071,7 @@
 
     function updateMixerParam(key, val) {
       mixerState[key] = parseInt(val, 10) || 0;
+      applyAudioDSP();
       localStorage.setItem('gandex_mixer', JSON.stringify(mixerState));
       const lbl = document.getElementById(`mix-val-${key}`);
       if (lbl) lbl.textContent = `${mixerState[key]}%`;
@@ -3428,6 +3445,7 @@
       const aTitle = document.getElementById('audio-title');
       const aArtist = document.getElementById('audio-artist');
       if (thumb) thumb.src = art;
+      const sourceInput=document.getElementById('hybrid-audio-url');if(sourceInput)sourceInput.value=trackAudioSources[t.ytId]||'';
       if (title) title.textContent = t.title || 'Pilih lagu untuk mulai';
       if (artist) artist.textContent = t.artist || 'Gandex Music';
       if (mTitle) mTitle.textContent = t.title || 'Memutar...';
@@ -3439,6 +3457,7 @@
       updateMediaSessionMetadata(t);
     }
 
+    (function bindHtmlAudio(){const bind=()=>{const a=document.getElementById('gandex-html-audio');if(!a)return;a.volume=currentVolume/100;a.addEventListener('play',()=>{isPlaying=true;updatePlayPauseUI();});a.addEventListener('pause',()=>{isPlaying=false;updatePlayPauseUI();});a.addEventListener('ended',()=>{if(repeatMode===2){a.currentTime=0;a.play();}else nextTrack();});a.addEventListener('timeupdate',()=>{if(hybridSource!=='html5')return;const pct=a.duration?a.currentTime/a.duration*100:0,fill=document.getElementById('player-progress-fill');if(fill)fill.style.width=pct+'%';const tm=document.getElementById('player-time-display');if(tm)tm.textContent=formatTime(a.currentTime)+' / '+formatTime(a.duration||0);});a.addEventListener('error',()=>{const s=document.getElementById('dsp-status');if(s)s.textContent='Audio tidak dapat diakses (URL/CORS/format)';});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();})();
     // =========================================================================
     // INIT
     // =========================================================================
