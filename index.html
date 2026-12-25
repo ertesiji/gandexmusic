@@ -2463,10 +2463,15 @@
           const data = await response.json();
           if (!response.ok || !data.ok || !data.channel) return;
           const meta = data.channel;
-          if (meta.id) ch.youtubeId = meta.id;
+          if (meta.id) {
+            ch.youtubeId = meta.id;
+            // Simpan YouTube Channel ID kanonis agar lagu dari channel cocok dengan kartu channel.
+            ch.id = meta.id;
+          }
           if (meta.title) ch.name = meta.title;
           if (meta.avatar) ch.avatar = meta.avatar;
-          if (meta.banner) ch.banner = meta.banner;
+          // YouTube banner resmi; jika tidak tersedia, Worker mengirim thumbnail video terbaru.
+          ch.banner = meta.banner || meta.avatar || ch.banner || '';
           if (meta.subscribers) ch.subscribers = meta.subscribers;
           if (meta.description) ch.description = meta.description;
         } catch (error) {
@@ -2838,20 +2843,26 @@
       }
     }
 
-    function adminAddChannel() {
+    async function adminAddChannel() {
       const name = document.getElementById('admin-ch-name').value.trim();
-      const handle = document.getElementById('admin-ch-handle').value.trim();
+      const handleInput = document.getElementById('admin-ch-handle').value.trim();
       const genre = document.getElementById('admin-ch-genre').value.trim() || 'Pop & Santai';
-      if (!name || !handle) return showToast('Isi nama dan handle/ID channel.');
-      const newId = handle.replace('@', '');
+      if (!name || !handleInput) return showToast('Isi nama dan handle/ID channel.');
+      const handle = handleInput.startsWith('@') ? handleInput : (/^UC[A-Za-z0-9_-]{22}$/.test(handleInput) ? '' : '@' + handleInput.replace(/^@/, ''));
+      const newId = /^UC[A-Za-z0-9_-]{22}$/.test(handleInput) ? handleInput : handleInput.replace(/^@/, '');
+      if (channels.some(ch => ch.id === newId || (handle && ch.handle?.toLowerCase() === handle.toLowerCase()))) {
+        return showToast('Channel ini sudah ada di Channel Pilihan.');
+      }
+      const initials = name.slice(0, 2).toUpperCase();
       channels.push({
         id: newId,
         name,
-        handle,
+        handle: handle || handleInput,
         genre,
         subscribers: '-',
-        avatar: `https://placehold.co/160x160/0284C7/FFFFFF?text=${encodeURIComponent(name.slice(0, 2).toUpperCase())}`,
-        banner: `https://placehold.co/1200x360/0369A1/FFFFFF?text=${encodeURIComponent(name)}`,
+        // Placeholder sementara hanya saat metadata YouTube sedang dimuat.
+        avatar: `https://placehold.co/160x160/0284C7/FFFFFF?text=${encodeURIComponent(initials)}`,
+        banner: '',
         description: `Channel pilihan ${genre}.`
       });
       localStorage.setItem('gandex_channels', JSON.stringify(channels));
@@ -2859,8 +2870,25 @@
       renderChannels();
       renderSidebarChannels();
       populateAdminSelects();
-      showToast('Channel ditambahkan.');
-      if (ytApiKey) fetchTracksForSingleChannel(newId, 15);
+      const nameInput = document.getElementById('admin-ch-name');
+      const handleField = document.getElementById('admin-ch-handle');
+      if (nameInput) nameInput.value = '';
+      if (handleField) handleField.value = '';
+      showToast('Channel ditambahkan. Mengambil foto profil dan banner YouTube...');
+      // Paksa sinkronisasi setiap kali channel baru ditambahkan; tidak menunggu cache 24 jam.
+      await syncChannelBranding(true);
+      const addedChannel = channels.find(ch => ch.id === newId || ch.handle === (handle || handleInput) || ch.name === name);
+      if (addedChannel) {
+        // Pastikan tidak ada kartu yang tersimpan dengan gambar kosong.
+        if (!addedChannel.banner) addedChannel.banner = addedChannel.avatar || '';
+        if (!addedChannel.avatar) addedChannel.avatar = `https://placehold.co/160x160/0284C7/FFFFFF?text=${encodeURIComponent(initials)}`;
+        localStorage.setItem('gandex_channels', JSON.stringify(channels));
+        renderAdminChannels();
+        renderChannels();
+        renderSidebarChannels();
+        if (ytApiKey) fetchTracksForSingleChannel(addedChannel.id, 15);
+      }
+      showToast('Channel selesai disinkronkan. Foto profil dan cover diperbarui jika tersedia di YouTube.');
     }
 
     function populateAdminSelects() {
