@@ -3240,9 +3240,10 @@
             <p class="font-bold text-xs sm:text-sm truncate group-hover:text-brand transition">${t.title}</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${t.artist} • ${t.duration || '--:--'}</p>
           </div>
-          <button onclick="event.stopPropagation(); saveSearchTrack('${t.ytId}')" title="Simpan ke koleksi pencarian" class="w-8 h-8 rounded-full hover:bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 transition"><i class="fa-solid fa-bookmark text-xs"></i></button>
-          <button onclick="event.stopPropagation(); addTrackToPlaybackQueue('${t.ytId}')" title="Tambahkan ke antrian" class="w-8 h-8 rounded-full hover:bg-brand/10 text-slate-400 hover:text-brand flex items-center justify-center shrink-0 transition"><i class="fa-solid fa-list-plus text-xs"></i></button>
-          <button onclick="toggleLikeById('${t.ytId}')" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition">
+          <button onclick="event.stopPropagation(); saveSearchTrack('${t.ytId}')" title="Simpan ke koleksi pencarian" aria-label="Simpan lagu" class="w-8 h-8 rounded-full hover:bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 transition"><i class="fa-solid fa-bookmark text-xs"></i></button>
+          <button onclick="event.stopPropagation(); playTrackByIndex(${idx})" title="Putar lagu" aria-label="Putar lagu" class="w-9 h-9 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-500 hover:bg-sky-500 hover:text-white flex items-center justify-center shrink-0 transition shadow-sm"><i class="fa-solid fa-play text-[11px] ml-0.5"></i></button>
+          <button onclick="event.stopPropagation(); addTrackToPlaybackQueue('${t.ytId}')" title="Tambahkan ke antrean" aria-label="Tambahkan ke antrean" class="relative w-9 h-9 rounded-full border border-brand/50 bg-brand/10 text-brand hover:bg-brand hover:text-white flex items-center justify-center shrink-0 transition shadow-sm"><i class="fa-solid fa-list-ul text-xs"></i><i class="fa-solid fa-plus absolute -right-0.5 -top-0.5 text-[8px] rounded-full bg-brand text-white w-3.5 h-3.5 flex items-center justify-center ring-2 ring-white dark:ring-navy-900"></i></button>
+          <button onclick="event.stopPropagation(); toggleLikeById('${t.ytId}')" title="Tambahkan ke favorit" aria-label="Tambahkan ke favorit" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition">
             <i class="${isLiked ? 'fa-solid text-rose-500' : 'fa-regular text-slate-400'} fa-heart text-xs"></i>
           </button>
         </div>
