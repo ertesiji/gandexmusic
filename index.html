@@ -2248,9 +2248,11 @@
     // =========================================================================
     // EXISTING CORE HELPERS & RENDERERS (DIPERTAHANKAN & DITINGKATKAN)
     // =========================================================================
+    // Batas minimum global: lagu harus berdurasi sekurang-kurangnya 2 menit.
+    // Pengaturan lama di browser boleh menaikkan batas, tetapi tidak boleh menurunkannya.
     function getMinDurationSec() {
-      const saved = parseInt(localStorage.getItem('gandex_min_duration') || '150', 10);
-      return Number.isFinite(saved) && saved >= 90 ? saved : 150;
+      const saved = parseInt(localStorage.getItem('gandex_min_duration') || '120', 10);
+      return Number.isFinite(saved) ? Math.max(120, saved) : 120;
     }
 
     function parseDurationToSec(dur) {
@@ -2275,8 +2277,9 @@
       if (!t) return true;
       const text = `${t.title || ''} ${t.description || ''} ${t.artist || ''}`;
       if (/#shorts?\b|\/shorts\/|#reels?\b|#tiktok\b|#fyp\b|short video/i.test(text)) return true;
-      const sec = t.durationSec || parseDurationToSec(t.duration);
-      if (sec > 0 && sec < getMinDurationSec()) return true;
+      const sec = Number(t.durationSec) || parseDurationToSec(t.duration);
+      // Tolak durasi yang tidak diketahui agar video pendek tidak lolos verifikasi.
+      if (!Number.isFinite(sec) || sec < getMinDurationSec()) return true;
       return false;
     }
 
