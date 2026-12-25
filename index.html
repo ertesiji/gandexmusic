@@ -2405,17 +2405,50 @@
       el.innerHTML = channels.map(ch => `
         <div onclick="openChannelView('${ch.id}')" class="cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-white/10 hover:border-brand transition group shadow-sm flex flex-col">
           <div class="h-16 sm:h-20 relative bg-slate-900 overflow-hidden z-0">
-            <img src="${ch.banner}" alt="${ch.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <img src="${ch.banner || ch.avatar || ''}" alt="Banner ${ch.name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
           </div>
           <div class="px-3 pb-3 pt-2 relative z-10 flex items-center gap-2.5 bg-white dark:bg-navy-900">
-            <img src="${ch.avatar}" alt="${ch.name}" class="w-11 h-11 rounded-full object-cover border-2 border-white dark:border-navy-900 shadow bg-slate-800 shrink-0 -mt-7" />
+            <img src="${ch.avatar || ''}" alt="${ch.name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" class="w-11 h-11 rounded-full object-cover border-2 border-white dark:border-navy-900 shadow bg-slate-800 shrink-0 -mt-7" />
             <div class="min-w-0 flex-1">
               <p class="font-bold text-xs sm:text-sm truncate text-slate-900 dark:text-white group-hover:text-brand transition">${ch.name}</p>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${ch.subscribers} Sub • ${ch.genre}</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${ch.subscribers || '-'} Sub • ${ch.genre}</p>
             </div>
           </div>
         </div>
       `).join('');
+    }
+
+    // Ambil foto profil, banner, nama, dan jumlah subscriber asli dari YouTube.
+    // Metadata disimpan lokal selama 24 jam agar hemat kuota API.
+    async function syncChannelBranding(force = false) {
+      const lastSync = Number(localStorage.getItem('gandex_channel_branding_sync') || 0);
+      if (!force && lastSync && Date.now() - lastSync < 86400000) return;
+      const targets = channels.filter(ch => ch.id || ch.handle);
+      if (!targets.length) return;
+      await Promise.all(targets.map(async ch => {
+        const channelKey = ch.id || ch.handle;
+        try {
+          const response = await fetch('/api/youtube?action=channel&channel=' + encodeURIComponent(channelKey), {
+            headers: { 'Accept': 'application/json' }
+          });
+          const data = await response.json();
+          if (!response.ok || !data.ok || !data.channel) return;
+          const meta = data.channel;
+          if (meta.id) ch.youtubeId = meta.id;
+          if (meta.title) ch.name = meta.title;
+          if (meta.avatar) ch.avatar = meta.avatar;
+          if (meta.banner) ch.banner = meta.banner;
+          if (meta.subscribers) ch.subscribers = meta.subscribers;
+          if (meta.description) ch.description = meta.description;
+        } catch (error) {
+          console.warn('Gagal sinkron metadata channel:', channelKey, error);
+        }
+      }));
+      localStorage.setItem('gandex_channels', JSON.stringify(channels));
+      localStorage.setItem('gandex_channel_branding_sync', String(Date.now()));
+      renderChannels();
+      renderSidebarChannels();
+      renderAdminChannels();
     }
 
     function renderMixes() {
@@ -3269,6 +3302,7 @@
       renderMoodChips();
       renderSidebarChannels();
       renderChannels();
+      syncChannelBranding(false);
       renderMixes();
       renderAllShelves();
       renderQuickPicks();
